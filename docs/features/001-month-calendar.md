@@ -129,7 +129,7 @@ Rules:
 5. Given two overlapping multi-day events in one week, when laid out in `span` mode, then they occupy different lanes and no lane holds two overlapping segments.
 6. Given 5 events on one day, `overflow: 'more'`, and `maxVisible: 3`, then 3 are rendered (in the ordering rule's order) and "+2 more" (from the dictionary) is shown; clicking it emits `moreClick` with the day and the 2 hidden events.
 7. Given `overflow: 'scroll'` or `'expand'`, then all events of the day are rendered and no "+N" link appears.
-8. Given a timed event 2026-12-10T20:00Z–22:00Z and `timeZone: 'Europe/Moscow'`, then it covers 2026-12-10 and 2026-12-11 (23:00–01:00 local) and is multi-day; with `timeZone: 'UTC'` it is single-day on 2026-12-10.
+8. Given a timed event 2026-12-10T22:30Z–23:30Z and `timeZone: 'Europe/Warsaw'`, then it covers 2026-12-10 and 2026-12-11 (23:30–00:30 local) and is multi-day; with `timeZone: 'UTC'` it is single-day on 2026-12-10.
 9. Given an all-day event on 2026-12-10, when `timeZone` changes, then it stays on 2026-12-10.
 10. Given a custom event template, when the calendar renders, then the template receives the typed context (event, segment/copy flags, day) and the default event markup is not rendered; the same holds for every replaceable part.
 11. When the user navigates to the next month (button, `next()`, or PageDown), then `viewDate` updates via the model and `rangeChange` emits the new visible range exactly once.
@@ -149,7 +149,7 @@ Rules:
   [(viewDate)]="month"
   [events]="events()"
   [loading]="eventsResource.isLoading()"
-  timeZone="Europe/Moscow"
+  timeZone="Europe/Warsaw"
   (rangeChange)="range.set($event)"
   (eventClick)="open($event.event)" />
 ```
@@ -230,10 +230,10 @@ Sequential, all on branch `agent/month-calendar`, one commit per zone. Tier: `li
 - **z1-3 (light)** CLAUDE.md (Commands table incl. `git worktree add`, "Language: dialog Russian, artifacts English", "Shipped now: workspace scaffold"), `docs/architecture/01-tech-stack.md` (confirmed packages + versions), `docs/architecture/02-modules.md` (engine has no Angular imports → component depends on engine → demo uses only the public API).
 
 ### Z2 — Engine: dates, time zone, grid, range, navigation
-- **z2-1 (light)** `dates`, `time-zone`, `locale`, `grid`, `range`, `navigation`, `format` + specs. Acceptance: AC 1, AC 2 (plus unknown locale → table/Monday, Firefox-style missing weekInfo → table); January 2027 range = 2026-12-28..2027-02-07, Moscow instants 2026-12-27T21:00Z / 2027-02-07T21:00Z; DST: New York 2026-03-08 rows have 7 consecutive dates, Santiago case above, `zonedDateTime(2026-12-10T20:00Z, 'Europe/Moscow')` = { 2026-12-10, 1380 min }; navigation clamping; `isToday`/`isWeekend`/`isOutside`; no `@angular` import under `engine/`.
+- **z2-1 (light)** `dates`, `time-zone`, `locale`, `grid`, `range`, `navigation`, `format` + specs. Acceptance: AC 1, AC 2 (plus unknown locale → table/Monday, Firefox-style missing weekInfo → table); January 2027 range = 2026-12-28..2027-02-07, Warsaw instants 2026-12-27T23:00Z / 2027-02-07T23:00Z; DST: New York 2026-03-08 rows have 7 consecutive dates, Santiago case above, `zonedDateTime(2026-12-10T22:30Z, 'Europe/Warsaw')` = { 2026-12-10, 1410 min }; navigation clamping; `isToday`/`isWeekend`/`isOutside`; no `@angular` import under `engine/`.
 
 ### Z3 — Engine: events, ordering, layout, overflow
-- **z3-1 (light)** `events`, `order`, `layout`, `overflow`, `month-view` + specs. Acceptance: AC 3, 4, 5 (plus a property-style test over 3 generated fixtures), ordering fixture, AC 6–7 engine part (incl. `maxVisible: 0`), AC 8, AC 9 (UTC, Moscow, Los Angeles, Kiritimati), Example 3, AC 16 engine part (`onInvalid` once per reason), events outside the range produce no placements.
+- **z3-1 (light)** `events`, `order`, `layout`, `overflow`, `month-view` + specs. Acceptance: AC 3, 4, 5 (plus a property-style test over 3 generated fixtures), ordering fixture, AC 6–7 engine part (incl. `maxVisible: 0`), AC 8, AC 9 (UTC, Warsaw, Los Angeles, Kiritimati), Example 3, AC 16 engine part (`onInvalid` once per reason), events outside the range produce no placements.
 
 ### Z4 — Component core, templates, i18n, SSR
 - **z4-1 (light)** i18n: `CalendarI18n`, `en`, `ru`, `CALENDAR_I18N`, `provideCalendarI18n`, merge; Signal provider; `ru` plurals for 1/2/5.
