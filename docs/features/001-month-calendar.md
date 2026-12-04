@@ -44,7 +44,7 @@ Apps keep needing a month view of events (schedules, bookings, vacations, deadli
   - `events: CalendarEvent<T>[]`
   - `viewDate` — two-way via `model()`
   - `locale` (default: `LOCALE_ID`)
-  - `firstDayOfWeek` (default: derived from locale via `Intl.Locale` week info, fallback Monday)
+  - `firstDayOfWeek` (default: derived from locale via `Intl.Locale` week info; where unsupported, a built-in CLDR table of Sunday-/Saturday-first regions; otherwise Monday)
   - `timeZone` (IANA name; default: browser time zone)
   - `weeks: 'fixed' | 'auto'` (always 6 rows vs. as many as the month needs; default `fixed`)
   - `multiDayMode: 'span' | 'repeat'` (default `span`)
@@ -129,7 +129,7 @@ Rules:
 5. Given two overlapping multi-day events in one week, when laid out in `span` mode, then they occupy different lanes and no lane holds two overlapping segments.
 6. Given 5 events on one day, `overflow: 'more'`, and `maxVisible: 3`, then 3 are rendered (in the ordering rule's order) and "+2 more" (from the dictionary) is shown; clicking it emits `moreClick` with the day and the 2 hidden events.
 7. Given `overflow: 'scroll'` or `'expand'`, then all events of the day are rendered and no "+N" link appears.
-8. Given a timed event 2026-12-10T22:00Z–23:30Z and `timeZone: 'Europe/Moscow'`, then it is placed on 2026-12-11 and spans two days; with `timeZone: 'UTC'` it is single-day on 2026-12-10.
+8. Given a timed event 2026-12-10T20:00Z–22:00Z and `timeZone: 'Europe/Moscow'`, then it covers 2026-12-10 and 2026-12-11 (23:00–01:00 local) and is multi-day; with `timeZone: 'UTC'` it is single-day on 2026-12-10.
 9. Given an all-day event on 2026-12-10, when `timeZone` changes, then it stays on 2026-12-10.
 10. Given a custom event template, when the calendar renders, then the template receives the typed context (event, segment/copy flags, day) and the default event markup is not rendered; the same holds for every replaceable part.
 11. When the user navigates to the next month (button, `next()`, or PageDown), then `viewDate` updates via the model and `rangeChange` emits the new visible range exactly once.
@@ -179,17 +179,82 @@ The app holds `range` in a signal and feeds it to an `httpResource`; `events()` 
 
 An event `{ start: '2026-12-10', end: '2026-12-08' }` is skipped with a dev warning; the rest render. An event ending at exactly `2026-12-11T00:00` (in `timeZone`) is shown only on 2026-12-10.
 
+## Decisions
+
+Agreed during planning (2026-12-04). Later zones follow these.
+
+- **Naming:** npm package `ng-month-calendar`, library project `month-calendar`, prefix `cal` (`<cal-month-calendar>`, `calEvent`, `--cal-*`).
+- **Browsers:** last 2 versions of Chrome, Edge, Firefox, Safari. First day of week: `Intl.Locale#getWeekInfo()` → `weekInfo` → built-in CLDR region table (Sunday-/Saturday-first regions) → Monday. Weekend fallback `[6, 0]`.
+- **Types:** `DateKey = 'YYYY-MM-DD'`; `DayOfWeek = 0..6`, 0 = Sunday (Intl's 7 maps to 0). Day math uses `Date.UTC` epoch days, never `+24h`.
+- **viewDate / navigation:** `viewDate: Date` is interpreted in `timeZone`; navigation returns `startOfDayInstant(addMonthsClamped(date, ±1), tz)` (2027-01-31 → next → 2027-02-28).
+- **Time-zone conversion:** cached `Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23' }).formatToParts`; `startOfDayInstant` / `wallTimeToInstant` use a two-pass offset algorithm; a non-existent local midnight moves forward to the first existing instant (America/Santiago 2026-09-06 → 2026-09-06T04:00Z).
+- **Normalization:**
+  - Date-only `start` ⇒ all-day; all-day `end` inclusive.
+  - All-day given as a `Date` takes its date in `timeZone`; given as an ISO datetime string takes its first 10 characters.
+  - Timed string without offset/`Z` is wall time in `timeZone`.
+  - Timed: `endDate = date(end − 1 ms)` when `end > start`, else `endDate = startDate`.
+  - Invalid (end < start, unparseable date): skipped; engine calls `onInvalid({ event, reason: 'end-before-start' | 'unparseable-date' })`. The component warns only under `isDevMode()`, once per event object (WeakSet). The engine has no Angular imports.
+- **Ordering comparator:** group (all-day or multi-day = 0, other = 1) → group 0 by duration in days desc, then start asc; group 1 by start asc → `title` (code-unit) → `id` (numeric if both numbers, else string) → input index.
+- **Lanes:** `span` — per week, every item covering the week (single-day included) becomes a segment; segments sorted by the comparator; greedy first-fit into the lowest lane free in all its columns. `repeat` — lane = index in that day's sorted list. `position` (`single|start|middle|end`) is set in both modes.
+- **Overflow:** `more` — visible iff `lane < max(0, floor(maxVisible))`, `hiddenCount` = items of the day above the cutoff. `scroll` — every item visible; each **week row** scrolls vertically (bars span cells, so per-cell scroll is impossible), max height from a token. `expand` — every item visible, row grows.
+- **Rendering:** each day cell renders `laneCount` slots; in span mode a slot is the bar starting in that column or an `aria-hidden` spacer. Bar width `calc(var(--_cal-span) * 100% + (var(--_cal-span) - 1) * <border token>)`, logical properties only (RTL-safe).
+- **Grid:** offset `(dow(first) − firstDayOfWeek + 7) % 7`; `weeks: 'auto'` = `ceil((offset + daysInMonth) / 7)` rows; `fixed` = 6.
+- **rangeChange payload:** `VisibleRange { start: DateKey; end: DateKey /* inclusive */; startInstant: Date; endInstantExclusive: Date }`; emitted from an effect keyed on `start|end|startInstant` (init + real changes only).
+- **Outputs:** `dayClick { day, events }`, `eventClick { event, day, placement }`, `moreClick { day, hidden }`.
+- **Template directives** (on `ng-template`, each with `ngTemplateContextGuard`; optional `[calXOf]="events"` infers `T`). The library keeps each part's wrapper element (role, tabindex, classes, data attributes, inline vars); a template replaces only the inner content.
+  - `calToolbar { $implicit: { title, viewDate, range }, prev, next, today, i18n }`
+  - `calWeekdayHeader { $implicit: { dayOfWeek, narrow, short, long }, index }`
+  - `calDay { $implicit: CalendarDay, layout: DayLayout, focused }`
+  - `calDayNumber { $implicit: CalendarDay, label }`
+  - `calEvent { $implicit: CalendarEvent<T>, placement, position, continuesBefore, continuesAfter, allDay, multiDay, day, timeLabel }`
+  - `calMore { $implicit: count, count, day, hidden }`
+  - `calLoading { i18n }`
+- **i18n:** `CalendarI18n { today, previousMonth, nextMonth, more(n), gridLabel(title), dayLabel(formattedDate, count), eventLabel({ title, timeLabel, allDay }), loading, monthNames?, weekdayNames? }`; `ru` plurals via `Intl.PluralRules`; merge `en` → provider → input; `provideCalendarI18n(dict | Signal<dict>)`.
+- **Styles:** defaults only in `:host { --_cal-<name>: <literal> }`; every use site reads `var(--cal-<name>, var(--_cal-<name>))`, so ancestor overrides and inline per-event `--cal-event-bg` / `--cal-event-fg` win.
+- **Keyboard:** arrows ±1 / ±7 days (Left/Right swap when `closest('[dir]')` is rtl); Home/End → column 0/6; PageUp/PageDown → `addMonthsClamped`, sets `viewDate`; a target outside the shown month moves `viewDate`; focus moves via `afterNextRender` to `[data-date]`; roving tabindex (only the focused cell, and events/more inside it, have `tabindex=0`); initial focus = today if in the shown month, else the 1st (`linkedSignal`).
+- **Clock:** `CALENDAR_CLOCK` token supplies `now` (fixed in tests).
+- **SSR test:** `@angular/platform-server` `renderApplication`, browser globals unavailable during render.
+- **Delivery:** one worktree / branch `agent/month-calendar`, one local commit per zone after a green `npm run validate`; no push, no PR, no CI (`.claude/sdd.json` `"ci": "manual"`).
+
+### Engine module layout
+
+`projects/month-calendar/src/lib/engine/`: `dates.ts`, `time-zone.ts`, `locale.ts`, `grid.ts` (`buildMonthGrid` → `MonthGrid { year, month, weeks[{ index, days: CalendarDay[7] }], range }`, `CalendarDay { date, year, month, day, dayOfWeek, column, isToday, isWeekend, isOutside }`), `range.ts`, `navigation.ts`, `format.ts`, `events.ts`, `order.ts`, `layout.ts` (`EventPlacement<T> { event, startCol, span, startDate, endDate, lane, continuesBefore, continuesAfter, position, allDay, multiDay, startMinutes }`), `overflow.ts` (`WeekLayout { week, laneCount, days: DayLayout { day, slots, visible, hidden, hiddenCount, events } }`), `month-view.ts` (`createMonthView(options)` → `{ grid, range, weeks, invalid }`), `keyboard.ts`.
+
 ## Zones (delivery plan)
 
-(To be filled by `agentic-planning`. Likely split: workspace + engine grid; engine event layout; component + templates; a11y/keyboard; styling tokens + i18n; demo app.)
+Sequential, all on branch `agent/month-calendar`, one commit per zone. Tier: `light` → `implementer-light`, `standard` → `implementer`. Every zone ends with a green `npm run validate`.
+
+### Z1 — Workspace scaffold & project contract
+- **z1-1 (light)** Scaffold with `npx @angular/cli@22.3.0 new` (in a scratch dir, copied in): library `month-calendar` (prefix `cal`), app `demo` (standalone, zoneless, CSS, no SSR, no routing), Vitest via `@angular/build:unit-test` + jsdom, `strictTemplates`. Add angular-eslint. README.md and docs/ unchanged; library peerDependencies only `@angular/core`, `@angular/common`; deps exactly the confirmed list.
+- **z1-2 (light)** Scripts: `validate` runs in order, failing fast: `policy:lint`, `node --test scripts/`, `lint`, `ng test month-calendar --watch=false`, `ng build month-calendar`, `ng test demo --watch=false`, `ng build demo`. `validate:changed` aliases `validate`. `scripts/policy-lint.mjs` fails on an unnumbered/non-3-digit/duplicate feature spec, a spec missing from docs/README.md, a missing CLAUDE.md `Shipped now:` line, or an invalid `.claude/sdd.json` `ci`; one `node:test` per case plus a passing case. `.claude/sdd.json` = `{ "ci": "manual", "protectedBranches": ["main"] }`. No CI workflow.
+- **z1-3 (light)** CLAUDE.md (Commands table incl. `git worktree add`, "Language: dialog Russian, artifacts English", "Shipped now: workspace scaffold"), `docs/architecture/01-tech-stack.md` (confirmed packages + versions), `docs/architecture/02-modules.md` (engine has no Angular imports → component depends on engine → demo uses only the public API).
+
+### Z2 — Engine: dates, time zone, grid, range, navigation
+- **z2-1 (light)** `dates`, `time-zone`, `locale`, `grid`, `range`, `navigation`, `format` + specs. Acceptance: AC 1, AC 2 (plus unknown locale → table/Monday, Firefox-style missing weekInfo → table); January 2027 range = 2026-12-28..2027-02-07, Moscow instants 2026-12-27T21:00Z / 2027-02-07T21:00Z; DST: New York 2026-03-08 rows have 7 consecutive dates, Santiago case above, `zonedDateTime(2026-12-10T20:00Z, 'Europe/Moscow')` = { 2026-12-10, 1380 min }; navigation clamping; `isToday`/`isWeekend`/`isOutside`; no `@angular` import under `engine/`.
+
+### Z3 — Engine: events, ordering, layout, overflow
+- **z3-1 (light)** `events`, `order`, `layout`, `overflow`, `month-view` + specs. Acceptance: AC 3, 4, 5 (plus a property-style test over 3 generated fixtures), ordering fixture, AC 6–7 engine part (incl. `maxVisible: 0`), AC 8, AC 9 (UTC, Moscow, Los Angeles, Kiritimati), Example 3, AC 16 engine part (`onInvalid` once per reason), events outside the range produce no placements.
+
+### Z4 — Component core, templates, i18n, SSR
+- **z4-1 (light)** i18n: `CalendarI18n`, `en`, `ru`, `CALENDAR_I18N`, `provideCalendarI18n`, merge; Signal provider; `ru` plurals for 1/2/5.
+- **z4-2 (light)** `CALENDAR_CLOCK`, 7 template directives, `MonthCalendarComponent`: inputs, `viewDate` model, outputs, `prev`/`next`/`today`, default templates, BEM classes, data attributes, roles, loading, class hooks, inline event colors, token-based CSS; remove scaffold placeholder; library README API section. Acceptance (zoneless TestBed, fixed clock): AC 6, 7, 10 (one test per directive), 11, 13, 14, 16; timed single-day renders dot + time + title, all-day/multi-day render as bars.
+- **z4-3 (standard)** AC 17 SSR spec via `renderApplication`: HTML has `role="grid"` and 42 `role="gridcell"`; browser globals unavailable during render (node test environment or throwing getters, restored afterwards); approach noted in a code comment.
+
+### Z5 — Accessibility & keyboard
+- **z5-1 (light)** `engine/keyboard.ts` + component wiring. Acceptance: AC 12, one test per key (incl. PageDown 2027-01-31 → 2027-02-28 with model + single `rangeChange`, RTL ArrowLeft = +1, Enter/Space → `dayClick`, Enter on event → only `eventClick`); exactly one focused `gridcell` with `tabindex="0"` that is `document.activeElement`; crossing the grid edge changes month; `aria-label` from `i18n.dayLabel`, `aria-current="date"` on today, toolbar labels; SSR spec still passes.
+
+### Z6 — Styling tokens
+- **z6-1 (light)** Full token set (colors, spacing, radii, borders, fonts, sizes, row/lane heights, z-indices, scroll max height) + stylesheet guard test + Theming table in the library README. Acceptance: AC 15 guard (fails on literal colors, non-`%`/`fr` dimensions, literal z-index/font-weight/line-height/opacity, `var()` outside `--cal-*`/`--_cal-*`, a `--_cal-x` without its `var(--cal-x, var(--_cal-x))` use; a negative fixture proves each rule); RTL guard rejects physical properties; every `--cal-*` token documented.
+
+### Z7 — Demo & docs
+- **z7-1 (light)** Demo app (Examples 1–3, en/ru switch via provider signal, `dir` toggle, token theme class) + demo spec, root README usage, CLAUDE.md "Shipped now: 001 month calendar", spec Status → shipped. Acceptance: demo imports only the public API; Example 1 uses core `resource()` keyed on `rangeChange` with a fake async source; demo spec renders 3 calendars and the January range after `next()`; README has quick start, template override, theming.
 
 ## Dependencies
 
-- Angular 22 (`@angular/core`, `@angular/common`) as peer dependencies.
-- Browser/Node `Intl` (`DateTimeFormat` with `timeZone`, `Locale` week info with a fallback).
-- Dev only: ng-packagr, Vitest.
+- Runtime (peer): `@angular/core`, `@angular/common` 22.3.x.
+- Browser/Node `Intl` (`DateTimeFormat` with `timeZone`, `Locale` week info, `PluralRules`).
+- Dev: `@angular/core`, `common`, `compiler`, `compiler-cli`, `platform-browser`, `platform-server` 22.3.2; `@angular/cli`, `@angular/build`, `ng-packagr` 22.3.0; `typescript` ~6.0.2; `tslib` ^2.3.0; `rxjs` ~7.8.0; `vitest` ^5.0.0; `jsdom` ^31.0.0 (requires node ≥ 24.15.0); `angular-eslint` 22.8.0; `eslint` 10.16.0. No zone.js, router or forms.
 
 ## Open questions
 
-- npm package name and component/directive selector prefix (placeholder: `cal-`).
-- Minimum browser support matrix (affects the `Intl.Locale` week-info fallback).
+- npm publishing (registry, versioning, release flow) is outside these zones.
