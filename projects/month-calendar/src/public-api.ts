@@ -3,3 +3,4 @@
  */
 
 export * from './lib/month-calendar';
+export * from './lib/engine';
