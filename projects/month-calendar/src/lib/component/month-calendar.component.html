@@ -1,0 +1,109 @@
+<div class="cal-month__toolbar">
+  @if (toolbarTpl(); as tpl) {
+    <ng-container [ngTemplateOutlet]="tpl.templateRef" [ngTemplateOutletContext]="toolbarContext()" />
+  } @else {
+    <button type="button" class="cal-month__nav cal-month__prev" [attr.aria-label]="i18nResolved().previousMonth" (click)="prev()">‹</button>
+    <span class="cal-month__title">{{ title() }}</span>
+    <button type="button" class="cal-month__today" (click)="today()">{{ i18nResolved().today }}</button>
+    <button type="button" class="cal-month__nav cal-month__next" [attr.aria-label]="i18nResolved().nextMonth" (click)="next()">›</button>
+  }
+</div>
+
+<div class="cal-month__grid" role="grid" [attr.aria-label]="i18nResolved().gridLabel(title())" [attr.aria-busy]="loading() ? 'true' : null">
+  <div class="cal-month__weekdays" role="row">
+    @for (weekday of weekdays(); track weekday.dayOfWeek; let index = $index) {
+      <div class="cal-month__weekday" role="columnheader">
+        @if (weekdayTpl(); as tpl) {
+          <ng-container [ngTemplateOutlet]="tpl.templateRef" [ngTemplateOutletContext]="{ $implicit: weekday, index: index }" />
+        } @else {
+          {{ weekday.short }}
+        }
+      </div>
+    }
+  </div>
+
+  @for (week of view().weeks; track week.week.index) {
+    <div class="cal-month__week" role="row">
+      @for (dayLayout of week.days; track dayLayout.day.date) {
+        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -- keyboard handling lands in z5-1 -->
+        <div class="cal-month__day" role="gridcell" tabindex="-1"
+          [attr.data-date]="dayLayout.day.date"
+          [attr.data-today]="dayLayout.day.isToday ? '' : null"
+          [attr.data-weekend]="dayLayout.day.isWeekend ? '' : null"
+          [attr.data-outside]="dayLayout.day.isOutside ? '' : null"
+          [ngClass]="dayClasses(dayLayout.day)"
+          (click)="onDayClick(dayLayout)">
+          @if (dayTpl(); as tpl) {
+            <ng-container [ngTemplateOutlet]="tpl.templateRef" [ngTemplateOutletContext]="{ $implicit: dayLayout.day, layout: dayLayout, focused: false }" />
+          } @else {
+            <span class="cal-month__day-number">
+              @if (dayNumberTpl(); as tpl) {
+                <ng-container [ngTemplateOutlet]="tpl.templateRef" [ngTemplateOutletContext]="{ $implicit: dayLayout.day, label: dayNumber(dayLayout.day) }" />
+              } @else {
+                {{ dayNumber(dayLayout.day) }}
+              }
+            </span>
+            @if (multiDayMode() === 'span') {
+              @for (slot of dayLayout.slots; track $index) {
+                @if (slot) {
+                  <ng-container [ngTemplateOutlet]="eventItem" [ngTemplateOutletContext]="{ $implicit: slot, day: dayLayout.day }" />
+                } @else {
+                  <span class="cal-month__spacer" aria-hidden="true"></span>
+                }
+              }
+            } @else {
+              @for (placement of dayLayout.visible; track placement.event) {
+                <ng-container [ngTemplateOutlet]="eventItem" [ngTemplateOutletContext]="{ $implicit: placement, day: dayLayout.day }" />
+              }
+            }
+            @if (dayLayout.hiddenCount > 0 && overflow() === 'more') {
+              <button type="button" class="cal-month__more" tabindex="-1" (click)="onMoreClick($event, dayLayout)">
+                @if (moreTpl(); as tpl) {
+                  <ng-container [ngTemplateOutlet]="tpl.templateRef" [ngTemplateOutletContext]="{ $implicit: dayLayout.hiddenCount, count: dayLayout.hiddenCount, day: dayLayout.day, hidden: hiddenEvents(dayLayout) }" />
+                } @else {
+                  {{ i18nResolved().more(dayLayout.hiddenCount) }}
+                }
+              </button>
+            }
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (loading()) {
+  <div class="cal-month__loading" role="status">
+    @if (loadingTpl(); as tpl) {
+      <ng-container [ngTemplateOutlet]="tpl.templateRef" [ngTemplateOutletContext]="{ i18n: i18nResolved() }" />
+    } @else {
+      {{ i18nResolved().loading }}
+    }
+  </div>
+}
+
+<ng-template #eventItem let-placement let-day="day">
+  <div class="cal-month__event" role="button" tabindex="-1"
+    [class.cal-month__event--bar]="isBar(placement)"
+    [class.cal-month__event--timed]="!isBar(placement)"
+    [ngClass]="eventClasses(placement.event)"
+    [attr.data-all-day]="placement.allDay ? '' : null"
+    [attr.data-continues-before]="placement.continuesBefore ? '' : null"
+    [attr.data-continues-after]="placement.continuesAfter ? '' : null"
+    [attr.data-position]="placement.position"
+    [attr.aria-label]="eventLabel(placement)"
+    [style.--_cal-span]="isBar(placement) ? placement.span : null"
+    [style.--cal-event-bg]="placement.event.color ?? null"
+    [style.--cal-event-fg]="placement.event.textColor ?? null"
+    (click)="onEventClick($event, placement, day)">
+    @if (eventTpl(); as tpl) {
+      <ng-container [ngTemplateOutlet]="tpl.templateRef" [ngTemplateOutletContext]="{ $implicit: placement.event, placement: placement, position: placement.position, continuesBefore: placement.continuesBefore, continuesAfter: placement.continuesAfter, allDay: placement.allDay, multiDay: placement.multiDay, day: day, timeLabel: timeLabel(placement) }" />
+    } @else if (isBar(placement)) {
+      <span class="cal-month__event-title">{{ placement.event.title }}</span>
+    } @else {
+      <span class="cal-month__event-dot" aria-hidden="true"></span>
+      <span class="cal-month__event-time">{{ timeLabel(placement) }}</span>
+      <span class="cal-month__event-title">{{ placement.event.title }}</span>
+    }
+  </div>
+</ng-template>

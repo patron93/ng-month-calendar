@@ -1,64 +1,64 @@
-# MonthCalendar
+# ng-month-calendar
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Headless, customizable month-view event calendar for Angular 22. Library project `month-calendar`; package `ng-month-calendar`.
 
-## Code scaffolding
+## API
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Import `MonthCalendarComponent` (selector `cal-month-calendar`) and the template directives from the public API.
 
-```bash
-ng generate component component-name
+```html
+<cal-month-calendar [(viewDate)]="month" [events]="events" timeZone="Europe/Warsaw" (rangeChange)="range.set($event)" />
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+### Inputs
 
-```bash
-ng generate --help
-```
+| Input | Type | Default |
+| --- | --- | --- |
+| `events` | `readonly CalendarEvent<T>[]` | `[]` |
+| `viewDate` | `Date` (two-way via `model()`) | today |
+| `locale` | `string` | `LOCALE_ID` |
+| `firstDayOfWeek` | `0`–`6` (0 = Sunday) | from locale |
+| `timeZone` | IANA name | browser zone |
+| `weeks` | `'fixed' \| 'auto'` | `'fixed'` (6 rows) |
+| `multiDayMode` | `'span' \| 'repeat'` | `'span'` |
+| `overflow` | `'more' \| 'scroll' \| 'expand'` | `'more'` |
+| `maxVisible` | `number` | `3` |
+| `loading` | `boolean` | `false` |
+| `dayClass` | `(day: CalendarDay) => string \| string[] \| null` | — |
+| `eventClass` | `(event: CalendarEvent<T>) => string \| string[] \| null` | — |
+| `i18n` | `Partial<CalendarI18n>` (merged over the provider) | — |
 
-## Building
+### Outputs
 
-To build the library, run:
+- `dayClick`: `{ day, events }`
+- `eventClick`: `{ event, day, placement }`
+- `moreClick`: `{ day, hidden }`
+- `rangeChange`: `VisibleRange` (`start`, `end` inclusive as `YYYY-MM-DD`; `startInstant`, `endInstantExclusive`). Emitted on init and on each real change.
 
-```bash
-ng build month-calendar
-```
+### Methods
 
-This command will compile your project, and the build artifacts will be placed in the `dist/` directory.
+- `prev()`, `next()`, `today()`: update `viewDate`.
 
-### Publishing the Library
+### Template directives
 
-Once the project is built, you can publish your library by following these steps:
+Each goes on an `ng-template`; the library keeps the part's wrapper element and only replaces its content. Generic directives accept `[calXOf]="events"` to infer `T`.
 
-1. Navigate to the `dist` directory:
+| Directive | `let-` context |
+| --- | --- |
+| `calToolbar` | `$implicit: { title, viewDate, range }`, `prev`, `next`, `today`, `i18n` |
+| `calWeekdayHeader` | `$implicit: { dayOfWeek, narrow, short, long }`, `index` |
+| `calDay` (`calDayOf`) | `$implicit: CalendarDay`, `layout: DayLayout`, `focused` |
+| `calDayNumber` | `$implicit: CalendarDay`, `label` |
+| `calEvent` (`calEventOf`) | `$implicit: CalendarEvent<T>`, `placement`, `position`, `continuesBefore`, `continuesAfter`, `allDay`, `multiDay`, `day`, `timeLabel` |
+| `calMore` (`calMoreOf`) | `$implicit: count`, `count`, `day`, `hidden` |
+| `calLoading` | `i18n` |
 
-   ```bash
-   cd dist/month-calendar
-   ```
+`calDay` replaces the whole cell, so the day number, events and "+N more" inside it are not rendered.
 
-2. Run the `npm publish` command to publish your library to the npm registry:
-   ```bash
-   npm publish
-   ```
+### i18n
 
-## Running unit tests
+Built-in dictionaries: `CALENDAR_I18N_EN`, `CALENDAR_I18N_RU`, `CALENDAR_I18N_PL`. Set a global dictionary with `provideCalendarI18n(dict | signal)`; the `i18n` input overrides it key by key.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+### Clock
 
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+`CALENDAR_CLOCK` (`() => Date`) supplies "now" for today; override it in tests.

@@ -1,0 +1,164 @@
+/* Defaults live only here; every use site reads var(--cal-x, var(--_cal-x)). */
+:host {
+  --_cal-bg: #ffffff;
+  --_cal-fg: #18181b;
+  --_cal-muted-fg: #71717a;
+  --_cal-border-color: #e4e4e7;
+  --_cal-border-width: 1px;
+  --_cal-today-bg: #eff6ff;
+  --_cal-weekend-bg: #fafafa;
+  --_cal-outside-opacity: 0.4;
+  --_cal-font-size: 0.875rem;
+  --_cal-title-weight: 600;
+  --_cal-gap: 0.5rem;
+  --_cal-padding: 0.25rem;
+  --_cal-radius: 0.25rem;
+  --_cal-cell-min-height: 6rem;
+  --_cal-lane-height: 1.25rem;
+  --_cal-lane-gap: 0.125rem;
+  --_cal-scroll-max-height: 10rem;
+  --_cal-event-bg: #3b82f6;
+  --_cal-event-fg: #ffffff;
+  --_cal-event-radius: 0.25rem;
+  --_cal-event-padding: 0.25rem;
+  --_cal-event-z-index: 1;
+  --_cal-dot-size: 0.375rem;
+  --_cal-more-fg: #1d4ed8;
+  --_cal-loading-bg: rgb(255 255 255 / 0.7);
+
+  position: relative;
+  display: block;
+  background: var(--cal-bg, var(--_cal-bg));
+  color: var(--cal-fg, var(--_cal-fg));
+  font-size: var(--cal-font-size, var(--_cal-font-size));
+}
+
+.cal-month__toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--cal-gap, var(--_cal-gap));
+  padding-block: var(--cal-padding, var(--_cal-padding));
+}
+
+.cal-month__title {
+  flex: 1 1 auto;
+  font-weight: var(--cal-title-weight, var(--_cal-title-weight));
+}
+
+.cal-month__weekdays,
+.cal-month__week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.cal-month__weekday {
+  padding-block: var(--cal-padding, var(--_cal-padding));
+  color: var(--cal-muted-fg, var(--_cal-muted-fg));
+  text-align: center;
+}
+
+.cal-month__day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cal-lane-gap, var(--_cal-lane-gap));
+  min-width: 0;
+  min-block-size: var(--cal-cell-min-height, var(--_cal-cell-min-height));
+  padding: var(--cal-padding, var(--_cal-padding));
+  border-block-end: var(--cal-border-width, var(--_cal-border-width)) solid var(--cal-border-color, var(--_cal-border-color));
+  border-inline-end: var(--cal-border-width, var(--_cal-border-width)) solid var(--cal-border-color, var(--_cal-border-color));
+}
+
+.cal-month__day[data-weekend] {
+  background: var(--cal-weekend-bg, var(--_cal-weekend-bg));
+}
+
+.cal-month__day[data-today] {
+  background: var(--cal-today-bg, var(--_cal-today-bg));
+}
+
+.cal-month__day[data-outside] {
+  opacity: var(--cal-outside-opacity, var(--_cal-outside-opacity));
+}
+
+.cal-month__day-number {
+  align-self: start;
+}
+
+.cal-month__spacer,
+.cal-month__event,
+.cal-month__more {
+  box-sizing: border-box;
+  min-block-size: var(--cal-lane-height, var(--_cal-lane-height));
+}
+
+.cal-month__event {
+  display: flex;
+  align-items: center;
+  gap: var(--cal-lane-gap, var(--_cal-lane-gap));
+  padding-inline: var(--cal-event-padding, var(--_cal-event-padding));
+  overflow: hidden;
+  border-radius: var(--cal-event-radius, var(--_cal-event-radius));
+  background: var(--cal-event-bg, var(--_cal-event-bg));
+  color: var(--cal-event-fg, var(--_cal-event-fg));
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Bars start in their column and span `--_cal-span` columns, minus the borders between them. */
+.cal-month__event--bar {
+  position: relative;
+  z-index: var(--cal-event-z-index, var(--_cal-event-z-index));
+  width: calc(var(--_cal-span) * 100% + (var(--_cal-span) - 1) * var(--cal-border-width, var(--_cal-border-width)));
+}
+
+.cal-month__event--bar[data-continues-before] {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.cal-month__event--bar[data-continues-after] {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.cal-month__event-dot {
+  flex: none;
+  inline-size: var(--cal-dot-size, var(--_cal-dot-size));
+  block-size: var(--cal-dot-size, var(--_cal-dot-size));
+  border-radius: var(--cal-radius, var(--_cal-radius));
+  background: currentColor;
+}
+
+.cal-month__event-time {
+  flex: none;
+}
+
+.cal-month__event-title {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-month__more {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cal-more-fg, var(--_cal-more-fg));
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.cal-month--overflow-scroll .cal-month__week {
+  max-block-size: var(--cal-scroll-max-height, var(--_cal-scroll-max-height));
+  overflow-y: auto;
+}
+
+.cal-month__loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cal-loading-bg, var(--_cal-loading-bg));
+}
