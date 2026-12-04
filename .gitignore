@@ -4,3 +4,35 @@ dist/
 coverage/
 .env
 .DS_Store
+
+# Compiled output
+/out-tsc
+/bazel-out
+
+# Node
+npm-debug.log
+yarn-error.log
+
+# IDEs and editors
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+.history/*
+
+# Miscellaneous
+.sass-cache/
+/connect.lock
+/libpeerconnection.log
+testem.log
+/typings
+__screenshots__/
+
+# System files
+Thumbs.db
+
+# Scaffold staging
+.scaffold/

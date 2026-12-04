@@ -1,0 +1,72 @@
+<main class="demo" [attr.dir]="dir()" [class.brand-dark]="dark()">
+  <header class="controls">
+    <h1>ng-month-calendar</h1>
+    <div class="control-row" role="group" aria-label="Language">
+      @for (lang of languages; track lang) {
+        <button type="button" [attr.aria-pressed]="language() === lang" [class.active]="language() === lang" (click)="setLanguage(lang)">
+          {{ lang }}
+        </button>
+      }
+      <button type="button" (click)="toggleDir()">dir: {{ dir() }}</button>
+      <button type="button" [attr.aria-pressed]="dark()" (click)="dark.set(!dark())">
+        {{ dark() ? 'Light theme' : 'Brand dark' }}
+      </button>
+    </div>
+  </header>
+
+  <section class="example">
+    <h2>1. Lazy loading</h2>
+    <p>Events load for the visible range through a core <code>resource()</code> with a fake 300 ms source.</p>
+    <cal-month-calendar
+      [(viewDate)]="lazyMonth"
+      [events]="events()"
+      [loading]="loading()"
+      [locale]="locale()"
+      [firstDayOfWeek]="1"
+      (rangeChange)="range.set($event)"
+      (eventClick)="selected.set($event.event)" />
+    <p class="selected" aria-live="polite">Selected: {{ selected()?.title ?? '—' }}</p>
+  </section>
+
+  <section class="example brand-calendar">
+    <h2>2. Custom templates</h2>
+    <p>Repeated multi-day events, expanded days, and custom event, "more", day number and toolbar templates.</p>
+    <cal-month-calendar
+      [(viewDate)]="templateMonth"
+      [events]="templateItems"
+      [locale]="locale()"
+      multiDayMode="repeat"
+      overflow="expand">
+      <ng-template calToolbar let-info let-prev="prev" let-next="next" let-today="today" let-i18n="i18n">
+        <div class="custom-toolbar">
+          <button type="button" [attr.aria-label]="i18n.previousMonth" (click)="prev()">‹</button>
+          <strong>{{ info.title }}</strong>
+          <button type="button" (click)="today()">{{ i18n.today }}</button>
+          <button type="button" [attr.aria-label]="i18n.nextMonth" (click)="next()">›</button>
+        </div>
+      </ng-template>
+      <ng-template calDayNumber let-day let-label="label">
+        <span class="day-badge" [class.is-today]="day.isToday">{{ label }}</span>
+      </ng-template>
+      <ng-template calEvent [calEventOf]="templateItems" let-event let-position="position">
+        <span class="chip" [attr.data-kind]="event.data?.kind" [class.cut]="position !== 'single'">{{ event.title }}</span>
+      </ng-template>
+      <ng-template calMore let-count="count">+{{ count }} more</ng-template>
+    </cal-month-calendar>
+  </section>
+
+  <section class="example">
+    <h2>3. Edge data</h2>
+    <p>
+      <code>maxVisible: 2</code> with <code>weeks="auto"</code>. The end-before-start event is skipped (dev warning);
+      the event ending at midnight shows only on its start day.
+    </p>
+    <cal-month-calendar
+      [(viewDate)]="edgeMonth"
+      [events]="edgeItems"
+      [locale]="locale()"
+      overflow="more"
+      [maxVisible]="2"
+      weeks="auto" />
+  </section>
+</main>
