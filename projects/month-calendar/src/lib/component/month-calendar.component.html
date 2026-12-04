@@ -4,12 +4,12 @@
   } @else {
     <button type="button" class="cal-month__nav cal-month__prev" [attr.aria-label]="i18nResolved().previousMonth" (click)="prev()">‹</button>
     <span class="cal-month__title">{{ title() }}</span>
-    <button type="button" class="cal-month__today" (click)="today()">{{ i18nResolved().today }}</button>
+    <button type="button" class="cal-month__today" [attr.aria-label]="i18nResolved().today" (click)="today()">{{ i18nResolved().today }}</button>
     <button type="button" class="cal-month__nav cal-month__next" [attr.aria-label]="i18nResolved().nextMonth" (click)="next()">›</button>
   }
 </div>
 
-<div class="cal-month__grid" role="grid" [attr.aria-label]="i18nResolved().gridLabel(title())" [attr.aria-busy]="loading() ? 'true' : null">
+<div class="cal-month__grid" role="grid" tabindex="-1" [attr.aria-label]="i18nResolved().gridLabel(title())" [attr.aria-busy]="loading() ? 'true' : null" (keydown)="onGridKeydown($event)">
   <div class="cal-month__weekdays" role="row">
     @for (weekday of weekdays(); track weekday.dayOfWeek; let index = $index) {
       <div class="cal-month__weekday" role="columnheader">
@@ -25,16 +25,21 @@
   @for (week of view().weeks; track week.week.index) {
     <div class="cal-month__week" role="row">
       @for (dayLayout of week.days; track dayLayout.day.date) {
-        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -- keyboard handling lands in z5-1 -->
-        <div class="cal-month__day" role="gridcell" tabindex="-1"
+        @let focused = dayLayout.day.date === focusedDate();
+        <div class="cal-month__day" role="gridcell"
+          [attr.tabindex]="focused ? 0 : -1"
           [attr.data-date]="dayLayout.day.date"
+          [attr.data-focused]="focused ? '' : null"
           [attr.data-today]="dayLayout.day.isToday ? '' : null"
           [attr.data-weekend]="dayLayout.day.isWeekend ? '' : null"
           [attr.data-outside]="dayLayout.day.isOutside ? '' : null"
+          [attr.aria-label]="dayLabel(dayLayout)"
+          [attr.aria-current]="dayLayout.day.isToday ? 'date' : null"
           [ngClass]="dayClasses(dayLayout.day)"
-          (click)="onDayClick(dayLayout)">
+          (click)="onDayClick(dayLayout)"
+          (keydown)="onCellKeydown($event, dayLayout)">
           @if (dayTpl(); as tpl) {
-            <ng-container [ngTemplateOutlet]="tpl.templateRef" [ngTemplateOutletContext]="{ $implicit: dayLayout.day, layout: dayLayout, focused: false }" />
+            <ng-container [ngTemplateOutlet]="tpl.templateRef" [ngTemplateOutletContext]="{ $implicit: dayLayout.day, layout: dayLayout, focused: focused }" />
           } @else {
             <span class="cal-month__day-number">
               @if (dayNumberTpl(); as tpl) {
@@ -57,7 +62,7 @@
               }
             }
             @if (dayLayout.hiddenCount > 0 && overflow() === 'more') {
-              <button type="button" class="cal-month__more" tabindex="-1" (click)="onMoreClick($event, dayLayout)">
+              <button type="button" class="cal-month__more" [attr.tabindex]="focused ? 0 : -1" (click)="onMoreClick($event, dayLayout)">
                 @if (moreTpl(); as tpl) {
                   <ng-container [ngTemplateOutlet]="tpl.templateRef" [ngTemplateOutletContext]="{ $implicit: dayLayout.hiddenCount, count: dayLayout.hiddenCount, day: dayLayout.day, hidden: hiddenEvents(dayLayout) }" />
                 } @else {
@@ -83,7 +88,8 @@
 }
 
 <ng-template #eventItem let-placement let-day="day">
-  <div class="cal-month__event" role="button" tabindex="-1"
+  <div class="cal-month__event" role="button"
+    [attr.tabindex]="day.date === focusedDate() ? 0 : -1"
     [class.cal-month__event--bar]="isBar(placement)"
     [class.cal-month__event--timed]="!isBar(placement)"
     [ngClass]="eventClasses(placement.event)"
@@ -95,7 +101,8 @@
     [style.--_cal-span]="isBar(placement) ? placement.span : null"
     [style.--cal-event-bg]="placement.event.color ?? null"
     [style.--cal-event-fg]="placement.event.textColor ?? null"
-    (click)="onEventClick($event, placement, day)">
+    (click)="onEventClick($event, placement, day)"
+    (keydown)="onEventKeydown($event, placement, day)">
     @if (eventTpl(); as tpl) {
       <ng-container [ngTemplateOutlet]="tpl.templateRef" [ngTemplateOutletContext]="{ $implicit: placement.event, placement: placement, position: placement.position, continuesBefore: placement.continuesBefore, continuesAfter: placement.continuesAfter, allDay: placement.allDay, multiDay: placement.multiDay, day: day, timeLabel: timeLabel(placement) }" />
     } @else if (isBar(placement)) {

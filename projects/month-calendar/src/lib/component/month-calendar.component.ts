@@ -1,14 +1,18 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   contentChild,
   effect,
+  ElementRef,
   inject,
+  Injector,
   input,
   isDevMode,
   LOCALE_ID,
+  linkedSignal,
   model,
   output,
   untracked,
@@ -19,9 +23,12 @@ import {
   CalendarDay,
   CalendarEvent,
   createMonthView,
+  DateKey,
   DayLayout,
   DayOfWeek,
   EventPlacement,
+  focusTarget,
+  formatDayLabelDate,
   formatMonthTitle,
   formatTimeLabel,
   InvalidEvent,
@@ -118,6 +125,9 @@ export class MonthCalendarComponent<T = unknown> {
   protected readonly moreTpl = contentChild(CalMoreDirective);
   protected readonly loadingTpl = contentChild(CalLoadingDirective);
 
+  private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
   private readonly timeZoneResolved = computed(() => resolveTimeZone(this.timeZone()));
   private readonly firstDay = computed<DayOfWeek>(
     () => this.firstDayOfWeek() ?? resolveFirstDayOfWeek(this.locale()),
@@ -143,6 +153,24 @@ export class MonthCalendarComponent<T = unknown> {
       onInvalid: (invalid) => this.warnInvalid(invalid),
     }),
   );
+
+  /** First day (`YYYY-MM-01`) of the shown month; the focus resets when this changes. */
+  private readonly shownMonthStart = computed<DateKey>(() => {
+    const { year, month } = this.view().grid;
+    return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-01`;
+  });
+
+  /**
+   * Roving-tabindex target. Starts on today when it is in the shown month, else on the 1st, and
+   * resets on every month change. A keyboard move sets it after `viewDate`, so it wins over the reset.
+   */
+  protected readonly focusedDate = linkedSignal<DateKey, DateKey>({
+    source: this.shownMonthStart,
+    computation: (monthStart) => {
+      const today = todayDate(this.clock(), this.timeZoneResolved());
+      return today.slice(0, 7) === monthStart.slice(0, 7) ? today : monthStart;
+    },
+  });
 
   protected readonly title = computed(() => {
     const { year, month } = this.view().grid;
@@ -181,6 +209,37 @@ export class MonthCalendarComponent<T = unknown> {
         }
       });
     });
+  }
+
+  protected onGridKeydown(event: KeyboardEvent): void {
+    const current = this.dateOfTarget(event.target) ?? this.focusedDate();
+    const target = focusTarget(event.key, current, {
+      firstDayOfWeek: this.firstDay(),
+      rtl: this.hostElement.nativeElement.closest('[dir]')?.getAttribute('dir') === 'rtl',
+    });
+    if (target === null) {
+      return;
+    }
+    event.preventDefault();
+    this.moveFocus(target);
+  }
+
+  protected onCellKeydown(event: KeyboardEvent, layout: DayLayout<T>): void {
+    // Only the cell itself: Enter on a child event or "+N" button is handled by that element.
+    if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) {
+      return;
+    }
+    event.preventDefault();
+    this.onDayClick(layout);
+  }
+
+  protected onEventKeydown(event: KeyboardEvent, placement: EventPlacement<T>, day: CalendarDay): void {
+    if (event.key !== 'Enter' && event.key !== ' ') {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    this.emitEventClick(placement, day);
   }
 
   prev(): void {
@@ -230,7 +289,7 @@ export class MonthCalendarComponent<T = unknown> {
 
   protected onEventClick(event: MouseEvent, placement: EventPlacement<T>, day: CalendarDay): void {
     event.stopPropagation();
-    this.eventClick.emit({ event: placement.event, day, placement });
+    this.emitEventClick(placement, day);
   }
 
   protected hiddenEvents(layout: DayLayout<T>): CalendarEvent<T>[] {
@@ -240,6 +299,35 @@ export class MonthCalendarComponent<T = unknown> {
   protected onMoreClick(event: MouseEvent, layout: DayLayout<T>): void {
     event.stopPropagation();
     this.moreClick.emit({ day: layout.day, hidden: this.hiddenEvents(layout) });
+  }
+
+  private emitEventClick(placement: EventPlacement<T>, day: CalendarDay): void {
+    this.eventClick.emit({ event: placement.event, day, placement });
+  }
+
+  /** Moves the roving focus; switches the shown month first when the target lies outside it. */
+  private moveFocus(target: DateKey): void {
+    if (target.slice(0, 7) !== this.shownMonthStart().slice(0, 7)) {
+      this.viewDate.set(startOfDayInstant(target, this.timeZoneResolved()));
+    }
+    this.focusedDate.set(target);
+    afterNextRender(() => this.cellElement(target)?.focus(), { injector: this.injector });
+  }
+
+  private cellElement(date: DateKey): HTMLElement | null {
+    return this.hostElement.nativeElement.querySelector<HTMLElement>(`[data-date="${date}"]`);
+  }
+
+  private dateOfTarget(target: EventTarget | null): DateKey | null {
+    if (!target || !('closest' in target)) {
+      return null;
+    }
+    const cell = (target as Element).closest<HTMLElement>('[data-date]');
+    return cell?.dataset['date'] ?? null;
+  }
+
+  protected dayLabel(layout: DayLayout<T>): string {
+    return this.i18nResolved().dayLabel(formatDayLabelDate(layout.day.date, this.locale()), layout.events.length);
   }
 
   private warnInvalid(invalid: InvalidEvent<T>): void {
