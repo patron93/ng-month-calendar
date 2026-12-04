@@ -1,0 +1,136 @@
+.demo {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem;
+  color: #18181b;
+  font-family: system-ui, sans-serif;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.control-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.control-row button,
+.custom-toolbar button {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.25rem;
+  background: #ffffff;
+  color: inherit;
+  cursor: pointer;
+}
+
+.control-row button[aria-pressed='true'] {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+.example {
+  margin-bottom: 2.5rem;
+}
+
+.example h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+}
+
+.example p {
+  margin: 0 0 0.75rem;
+  color: #52525b;
+  font-size: 0.875rem;
+}
+
+.selected {
+  min-height: 1.25rem;
+}
+
+.custom-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.custom-toolbar strong {
+  flex: 1;
+}
+
+.chip {
+  display: block;
+  padding: 0 0.25rem;
+  border-left: 3px solid #0f766e;
+  background: #ccfbf1;
+  color: #134e4a;
+  font-size: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip[data-kind='release'] {
+  border-left-color: #16a34a;
+  background: #dcfce7;
+}
+
+.chip[data-kind='offsite'] {
+  border-left-color: #a855f7;
+  background: #f3e8ff;
+}
+
+.chip.cut {
+  opacity: 0.8;
+}
+
+.day-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+}
+
+.day-badge.is-today {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+/* Brand token class: only --cal-* overrides. */
+.brand-calendar {
+  --cal-border-color: #d6d3d1;
+  --cal-today-bg: #fef3c7;
+  --cal-event-radius: 2px;
+}
+
+/* Brand dark theme: only --cal-* overrides, applied to the wrapper. */
+.brand-dark {
+  --cal-bg: #18181b;
+  --cal-fg: #e4e4e7;
+  --cal-muted-fg: #a1a1aa;
+  --cal-border-color: #3f3f46;
+  --cal-weekend-bg: #1f1f23;
+  --cal-today-bg: #1e3a8a;
+  --cal-today-fg: #dbeafe;
+  --cal-button-bg: #27272a;
+  --cal-button-fg: #e4e4e7;
+  --cal-button-border-color: #3f3f46;
+  --cal-button-hover-bg: #3f3f46;
+  --cal-more-fg: #93c5fd;
+  --cal-focus-ring-color: #93c5fd;
+  --cal-loading-bg: rgb(24 24 27 / 0.7);
+}

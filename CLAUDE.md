@@ -4,7 +4,7 @@ Headless, fully customizable month-view event calendar for Angular 22 (library `
 
 Language: dialog Russian, artifacts English.
 
-Shipped now: workspace scaffold
+Shipped now: 001 month calendar (engine, component, templates, i18n en/ru/pl, a11y, tokens, demo)
 
 ## Commands
 

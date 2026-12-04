@@ -2,7 +2,7 @@
 
 > A reusable, dependency-free Angular 22 month-view event calendar: a headless TypeScript engine plus a component whose every visual part can be replaced with a custom template and whose every style value is a CSS custom property.
 
-Status: agreed
+Status: shipped
 
 ## Problem / motivation
 
@@ -67,7 +67,7 @@ Apps keep needing a month view of events (schedules, bookings, vacations, deadli
 
 ### i18n
 - Typed `CalendarI18n` dictionary; every value is a string or a function of parameters (for plurals and interpolation), e.g. `more: (n) => string`, `today`, `previousMonth`, `nextMonth`, `gridLabel`, `dayLabel(date, eventCount)`, `eventLabel(event)`, `loading`.
-- Built-in dictionaries: `en`, `ru`.
+- Built-in dictionaries: `en`, `ru`, `pl`.
 - Global: `provideCalendarI18n(dict)`; local: the `i18n` input (partial, merged over global). Changing the input/provider signal switches language at runtime.
 - Month and weekday names come from `Intl.DateTimeFormat` for `locale`; dictionary keys may override them.
 
@@ -215,6 +215,7 @@ Agreed during planning (2026-12-04). Later zones follow these.
 - **Clock:** `CALENDAR_CLOCK` token supplies `now` (fixed in tests).
 - **SSR test:** `@angular/platform-server` `renderApplication`, browser globals unavailable during render.
 - **Delivery:** one worktree / branch `agent/month-calendar`, one local commit per zone after a green `npm run validate`; no push, no PR, no CI (`.claude/sdd.json` `"ci": "manual"`).
+- Built-in dictionaries: en, ru, pl.
 
 ### Engine module layout
 

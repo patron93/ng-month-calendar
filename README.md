@@ -1,5 +1,93 @@
 # ng-month-calendar
 
-Headless, fully customizable month-view event calendar for Angular 22.
+Headless, customizable month-view event calendar for Angular 22. A TypeScript engine builds the grid, lays out events and computes the visible range; the `<cal-month-calendar>` component renders it. Every visual value is a `--cal-*` CSS custom property, and every visual part can be replaced with an `ng-template`.
 
-Status: spec agreed, implementation not started. See [docs/features/001-month-calendar.md](docs/features/001-month-calendar.md).
+Spec: [docs/features/001-month-calendar.md](docs/features/001-month-calendar.md). Full API and theming tables: [projects/month-calendar/README.md](projects/month-calendar/README.md).
+
+## Features
+
+- Month view with fixed (6 rows) or automatic row count, and a configurable first day of week.
+- Multi-day events as bars (`multiDayMode="span"`) or as a copy per day (`"repeat"`).
+- Overflow handling: `"more"` with a "+N more" link, `"scroll"`, or `"expand"`.
+- `rangeChange` with the visible dates, for loading only the events you need.
+- Time zones (IANA names, DST-safe day math) and all-day events.
+- Replaceable parts: toolbar, weekday header, day cell, day number, event, "+N more", loading.
+- Keyboard navigation and ARIA grid roles; SSR-safe.
+- Built-in dictionaries for `en`, `ru` and `pl`, with a global provider and a per-instance override.
+- Zoneless-compatible, signal inputs, `OnPush`. Peer dependencies: `@angular/core` and `@angular/common` only.
+
+## Quick start
+
+```bash
+npm i ng-month-calendar
+```
+
+```ts
+import { Component, signal } from '@angular/core';
+import { CalendarEvent, MonthCalendarComponent } from 'ng-month-calendar';
+
+@Component({
+  imports: [MonthCalendarComponent],
+  template: `<cal-month-calendar [events]="events" [(viewDate)]="month" timeZone="Europe/Warsaw" />`,
+})
+export class ScheduleComponent {
+  readonly month = signal(new Date());
+  readonly events: CalendarEvent[] = [
+    { id: 1, title: 'Standup', start: '2026-12-10T09:30:00', end: '2026-12-10T10:00:00' },
+    { id: 2, title: 'Release', start: '2026-12-11' },
+  ];
+}
+```
+
+Date-only strings (`'2026-12-11'`) are all-day events; `end` is inclusive for them.
+
+## Template override
+
+Each part is an `ng-template` directive; the library keeps the part's wrapper and replaces its content.
+
+```html
+<cal-month-calendar [events]="events" multiDayMode="repeat" overflow="expand">
+  <ng-template calEvent [calEventOf]="events" let-event let-position="position">
+    <span class="chip" [class.cut]="position !== 'single'">{{ event.title }}</span>
+  </ng-template>
+  <ng-template calMore let-count="count">+{{ count }} more</ng-template>
+</cal-month-calendar>
+```
+
+## Theming
+
+Override `--cal-*` tokens on any ancestor. The library ships no named themes.
+
+```css
+.brand-calendar {
+  --cal-border-color: #d6d3d1;
+  --cal-today-bg: #fef3c7;
+  --cal-event-radius: 2px;
+}
+```
+
+The full token list is in the [library README](projects/month-calendar/README.md#theming).
+
+## i18n
+
+```ts
+import { provideCalendarI18n, CALENDAR_I18N_RU } from 'ng-month-calendar';
+
+// app.config.ts
+providers: [provideCalendarI18n(CALENDAR_I18N_RU)];
+```
+
+Pass a signal instead of a plain object to switch language at runtime. The `i18n` input overrides single keys per instance. Set `[locale]` as well to localize month and weekday names.
+
+## Development
+
+| Task | Command |
+| --- | --- |
+| Full gate (before every commit) | `npm run validate` |
+| Docs/policy consistency | `npm run policy:lint` |
+| Lint | `npm run lint` |
+| Demo tests / build | `npx ng test demo --watch=false` / `npx ng build demo` |
+| Demo dev server | `npx ng serve demo` (http://localhost:4200) |
+| Library tests / build | `npx ng test month-calendar --watch=false` / `npx ng build month-calendar` |
+
+The demo (`projects/demo`) imports only the public API from `ng-month-calendar`, which the root `tsconfig.json` maps to `projects/month-calendar/src/public-api.ts`.

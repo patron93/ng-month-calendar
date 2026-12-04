@@ -8,7 +8,7 @@
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "paths": {
-      "month-calendar": ["./dist/month-calendar"]
+      "ng-month-calendar": ["./projects/month-calendar/src/public-api.ts"]
     },
     "skipLibCheck": true,
     "isolatedModules": true,
