@@ -53,8 +53,10 @@ const LOCAL_DATE_TIME = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.
 const ISO_DATE_PREFIX = /^\d{4}-\d{2}-\d{2}/;
 
 interface ParsedPoint {
-  /** Calendar date: the literal date for date-only and wall-time strings, the zone date for instants. */
+  /** Calendar date in the zone: the literal date for date-only and wall-time strings, the zone date for instants. */
   date: DateKey;
+  /** Date an all-day event takes from this value: the literal date of an ISO string, otherwise `date`. */
+  allDayDate: DateKey;
   /** Instant; `null` for date-only strings. */
   ms: number | null;
 }
@@ -63,11 +65,15 @@ interface ParsedPoint {
 function parsePoint(value: Date | string, timeZone: string): ParsedPoint | null {
   if (value instanceof Date) {
     const ms = value.getTime();
-    return Number.isNaN(ms) ? null : { date: zonedDateTime(value, timeZone).date, ms };
+    if (Number.isNaN(ms)) {
+      return null;
+    }
+    const date = zonedDateTime(value, timeZone).date;
+    return { date, allDayDate: date, ms };
   }
 
   if (DATE_ONLY.test(value)) {
-    return parseDateKey(value) ? { date: value, ms: null } : null;
+    return parseDateKey(value) ? { date: value, allDayDate: value, ms: null } : null;
   }
 
   const local = LOCAL_DATE_TIME.exec(value);
@@ -80,17 +86,22 @@ function parsePoint(value: Date | string, timeZone: string): ParsedPoint | null 
       return null;
     }
     const wallMs = wallTimeToInstant(datePart, hour * 60 + minute, timeZone).getTime();
-    return { date: datePart, ms: wallMs + second * 1000 + Number((fraction + '000').slice(0, 3)) };
+    return {
+      date: datePart,
+      allDayDate: datePart,
+      ms: wallMs + second * 1000 + Number((fraction + '000').slice(0, 3)),
+    };
   }
 
   const ms = Date.parse(value);
   if (Number.isNaN(ms)) {
     return null;
   }
-  // All-day strings take the first 10 characters of an ISO datetime; other strings use the zone date.
+  // An all-day ISO datetime takes its first 10 characters; a timed one takes its zone date.
+  const date = zonedDateTime(new Date(ms), timeZone).date;
   const prefix = ISO_DATE_PREFIX.exec(value)?.[0];
-  const date = prefix && parseDateKey(prefix) ? prefix : zonedDateTime(new Date(ms), timeZone).date;
-  return { date, ms };
+  const allDayDate = prefix && parseDateKey(prefix) ? prefix : date;
+  return { date, allDayDate, ms };
 }
 
 type Outcome<T> = { normalized: NormalizedEvent<T> } | { reason: InvalidReason };
@@ -126,7 +137,7 @@ function normalizeOne<T>(event: CalendarEvent<T>, index: number, timeZone: strin
   }
 
   if (start.ms === null || event.allDay === true) {
-    return buildAllDay(event, index, start.date, end.date, timeZone);
+    return buildAllDay(event, index, start.allDayDate, end.allDayDate, timeZone);
   }
 
   const startMs = start.ms;

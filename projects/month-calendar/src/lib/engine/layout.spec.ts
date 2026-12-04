@@ -236,4 +236,32 @@ describe('layoutWeek', () => {
     const days: CalendarDay[] = grid.weeks[0].days;
     expect(layoutWeek(days, normalize([bar]), 'span')).toHaveLength(1);
   });
+
+  it('places a timed ISO instant on its zone day, not its literal date (Los Angeles)', () => {
+    const events = normalizeEvents(
+      [{ id: 'la', title: 'LA', start: '2026-12-10T05:00:00Z', end: '2026-12-10T06:00:00Z' }],
+      { timeZone: 'America/Los_Angeles' },
+    );
+
+    expect(placementsOf(grid.weeks[1], events, 'span')).toMatchObject([
+      { startCol: 2, span: 1, lane: 0, position: 'single', multiDay: false, startMinutes: 21 * 60 },
+    ]);
+  });
+
+  it('never produces a placement with span or durationDays below 1 for mixed zones', () => {
+    const zones = ['UTC', 'Europe/Warsaw', 'America/Los_Angeles', 'Pacific/Kiritimati'];
+    for (const timeZone of zones) {
+      for (const seed of [1, 7, 42]) {
+        const events = normalizeEvents(generatedEvents(seed), { timeZone });
+        for (const event of events) {
+          expect(event.durationDays, `${timeZone} seed ${seed} id ${String(event.event.id)}`).toBeGreaterThanOrEqual(1);
+        }
+        for (const week of grid.weeks) {
+          for (const placement of [...layoutWeek(week.days, events, 'span'), ...layoutWeek(week.days, events, 'repeat')]) {
+            expect(placement.span, `${timeZone} seed ${seed} id ${String(placement.event.id)}`).toBeGreaterThanOrEqual(1);
+          }
+        }
+      }
+    }
+  });
 });

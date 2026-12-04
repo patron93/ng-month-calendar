@@ -80,6 +80,62 @@ describe('normalizeEvents', () => {
     expect(utc).toMatchObject({ startDate: '2026-12-10', endDate: '2026-12-10', multiDay: false });
   });
 
+  it('takes the zone date of a timed ISO instant, not its literal date', () => {
+    const result = normalizeOne(
+      event({ start: '2026-12-10T23:30:00Z', end: '2026-12-11T00:30:00Z' }),
+      'Europe/Warsaw',
+    );
+
+    expect(result).toMatchObject({
+      allDay: false,
+      startDate: '2026-12-11',
+      endDate: '2026-12-11',
+      startMinutes: 30,
+      multiDay: false,
+    });
+  });
+
+  it('takes the zone date of a timed ISO instant that falls on the previous zone day', () => {
+    const result = normalizeOne(
+      event({ start: '2026-12-10T05:00:00Z', end: '2026-12-10T06:00:00Z' }),
+      'America/Los_Angeles',
+    );
+
+    expect(result).toMatchObject({
+      allDay: false,
+      startDate: '2026-12-09',
+      endDate: '2026-12-09',
+      startMinutes: 21 * 60,
+      durationDays: 1,
+      multiDay: false,
+    });
+  });
+
+  it('takes the zone date of a timed ISO string with an offset', () => {
+    const result = normalizeOne(
+      event({ start: '2026-12-10T00:30:00+05:00', end: '2026-12-10T01:30:00+05:00' }),
+      'Europe/Warsaw',
+    );
+
+    expect(result).toMatchObject({
+      allDay: false,
+      startDate: '2026-12-09',
+      endDate: '2026-12-09',
+      startMinutes: 20 * 60 + 30,
+      multiDay: false,
+    });
+  });
+
+  it('takes the literal date of an all-day ISO datetime with a Z suffix in any zone', () => {
+    for (const timeZone of ['UTC', 'Europe/Warsaw', 'America/Los_Angeles']) {
+      const result = normalizeOne(
+        event({ start: '2026-12-10T23:00:00Z', end: '2026-12-10T23:00:00Z', allDay: true }),
+        timeZone,
+      );
+      expect(result, timeZone).toMatchObject({ allDay: true, startDate: '2026-12-10', endDate: '2026-12-10' });
+    }
+  });
+
   it('ends a timed event that finishes at local midnight on the previous day (Example 3)', () => {
     const result = normalizeOne(
       event({ start: '2026-12-10T10:00', end: '2026-12-11T00:00' }),

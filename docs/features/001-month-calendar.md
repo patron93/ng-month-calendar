@@ -252,9 +252,9 @@ Sequential, all on branch `agent/month-calendar`, one commit per zone. Tier: `li
 
 ## Dependencies
 
-- Runtime (peer): `@angular/core`, `@angular/common` 22.3.x.
+- Runtime (peer): `@angular/core`, `@angular/common` ^22.3.0.
 - Browser/Node `Intl` (`DateTimeFormat` with `timeZone`, `Locale` week info, `PluralRules`).
-- Dev: `@angular/core`, `common`, `compiler`, `compiler-cli`, `platform-browser`, `platform-server` 22.3.2; `@angular/cli`, `@angular/build`, `ng-packagr` 22.3.0; `typescript` ~6.0.2; `tslib` ^2.3.0; `rxjs` ~7.8.0; `vitest` ^5.0.0; `jsdom` ^31.0.0 (requires node ≥ 24.15.0); `angular-eslint` 22.8.0; `eslint` 10.16.0. No zone.js, router or forms.
+- Dev: `@angular/core`, `common`, `compiler`, `compiler-cli`, `platform-browser`, `platform-server` 22.3.2; `@angular/cli`, `@angular/build`, `ng-packagr` 22.3.0; `typescript` ~6.0.2; `tslib` ^2.3.0; `rxjs` ~7.8.0; `vitest` ^5.0.0; `jsdom` ^31.0.0 (requires node ≥ 24.15.0); `angular-eslint` 22.8.0; `eslint` 10.16.0; `typescript-eslint` 8.72.2 and `@eslint/js` ^10.0.1 (added by the angular-eslint schematic). No zone.js, router or forms. Source of truth: [docs/architecture/01-tech-stack.md](../architecture/01-tech-stack.md).
 
 ## Open questions
 
