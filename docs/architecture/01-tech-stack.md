@@ -17,7 +17,6 @@ Direct dependency: `tslib`. No other runtime dependencies; dates, time zones, lo
 | --- | --- | --- |
 | `@angular/core`, `common`, `compiler`, `platform-browser` | 22.3.2 | Framework (demo + tests) |
 | `@angular/compiler-cli` | 22.3.2 | AOT compiler |
-| `@angular/platform-server` | 22.3.2 | SSR test (AC 17) |
 | `@angular/cli`, `@angular/build` | 22.3.0 | CLI, builders, `@angular/build:unit-test` |
 | `ng-packagr` | 22.3.0 | Library packaging |
 | `typescript` | ~6.0.2 | Compiler (CLI requires >=6.0 <6.1) |
