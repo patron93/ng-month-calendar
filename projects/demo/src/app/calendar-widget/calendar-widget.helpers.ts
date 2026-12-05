@@ -73,8 +73,3 @@ export function formatDateKey(
   return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' })
     .format(new Date(`${date}T00:00:00Z`));
 }
-
-/** Day of the month of a `YYYY-MM-DD` key. */
-export function dayOfMonthOf(date: string): number {
-  return Number(date.split('-')[2]);
-}
