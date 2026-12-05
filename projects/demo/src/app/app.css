@@ -117,7 +117,10 @@ h1 {
   --pt-month-calendar-event-radius: 2px;
 }
 
-/* Brand dark theme: only --pt-month-calendar-* overrides, applied to the wrapper. */
+/*
+ * Brand dark theme: only token overrides on the wrapper — --pt-month-calendar-* for the
+ * library, --pt-calendar-widget-* for the calendar widget.
+ */
 .brand-dark {
   --pt-month-calendar-bg: #18181b;
   --pt-month-calendar-fg: #e4e4e7;
@@ -133,4 +136,24 @@ h1 {
   --pt-month-calendar-more-fg: #93c5fd;
   --pt-month-calendar-focus-ring-color: #93c5fd;
   --pt-month-calendar-loading-bg: rgb(24 24 27 / 0.7);
+
+  --pt-calendar-widget-text-color: #e4e4e7;
+  --pt-calendar-widget-muted-color: #a1a1aa;
+  --pt-calendar-widget-surface-color: #18181b;
+  --pt-calendar-widget-popover-bg: #27272a;
+  --pt-calendar-widget-border-color: #3f3f46;
+  --pt-calendar-widget-day-border-color: #27272a;
+  --pt-calendar-widget-accent-color: #f87171;
+  --pt-calendar-widget-focus-color: #4ade80;
+  --pt-calendar-widget-toolbar-bg: #1c2a22;
+  --pt-calendar-widget-badge-bg: #1e3a5f;
+  --pt-calendar-widget-hover-bg: rgb(255 255 255 / 0.08);
+  --pt-calendar-widget-day-hover-bg: rgb(255 255 255 / 0.05);
+  --pt-calendar-widget-today-color: #166534;
+  --pt-calendar-widget-today-text-color: #dcfce7;
+  --pt-calendar-widget-vacation-color: #3f3f46;
+  --pt-calendar-widget-planned-color: #71717a;
+  --pt-calendar-widget-event-color: #f87171;
+  --pt-calendar-widget-learning-color: #22d3ee;
+  --pt-calendar-widget-holiday-color: #fb923c;
 }

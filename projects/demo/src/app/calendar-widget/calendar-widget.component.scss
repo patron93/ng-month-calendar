@@ -1,29 +1,34 @@
 @use '@hglobal/common/styles/utilities/spacing';
 @use '@hglobal/common/styles/utilities/typography';
 
-// Theme colors shared by the widget parts; swap for the project theme tokens when moving.
+// Public theme tokens `--pt-calendar-widget-*` (set on any ancestor) with light defaults;
+// the widget parts read only the private `--_pt-calendar-widget-*` copies.
 :host {
-  --pt-calendar-widget-text-color: #1c2030;
-  --pt-calendar-widget-muted-color: #737a8d;
-  --pt-calendar-widget-surface-color: #ffffff;
-  --pt-calendar-widget-border-color: #e3e7ef;
-  --pt-calendar-widget-day-border-color: #f5f7fb;
-  --pt-calendar-widget-accent-color: #ef0000;
-  --pt-calendar-widget-focus-color: #1f7a4f;
-  --pt-calendar-widget-toolbar-bg: #e8f4ec;
-  --pt-calendar-widget-badge-bg: #daedff;
-  --pt-calendar-widget-hover-bg: rgb(0 0 0 / 0.06);
-  --pt-calendar-widget-day-hover-bg: rgb(0 0 0 / 0.04);
-  --pt-calendar-widget-today-color: #b7e2c6;
-  --pt-calendar-widget-today-text-color: #004d47;
-  --pt-calendar-widget-vacation-color: #e3e7ef;
-  --pt-calendar-widget-planned-color: #a0a6b4;
-  --pt-calendar-widget-event-color: #ef0000;
-  --pt-calendar-widget-learning-color: #0096b0;
-  --pt-calendar-widget-holiday-color: #f97316;
+  --_pt-calendar-widget-text-color: var(--pt-calendar-widget-text-color, #1c2030);
+  --_pt-calendar-widget-muted-color: var(--pt-calendar-widget-muted-color, #737a8d);
+  --_pt-calendar-widget-surface-color: var(--pt-calendar-widget-surface-color, #ffffff);
+  --_pt-calendar-widget-popover-bg: var(
+    --pt-calendar-widget-popover-bg,
+    var(--_pt-calendar-widget-surface-color)
+  );
+  --_pt-calendar-widget-border-color: var(--pt-calendar-widget-border-color, #e3e7ef);
+  --_pt-calendar-widget-day-border-color: var(--pt-calendar-widget-day-border-color, #f5f7fb);
+  --_pt-calendar-widget-accent-color: var(--pt-calendar-widget-accent-color, #ef0000);
+  --_pt-calendar-widget-focus-color: var(--pt-calendar-widget-focus-color, #1f7a4f);
+  --_pt-calendar-widget-toolbar-bg: var(--pt-calendar-widget-toolbar-bg, #e8f4ec);
+  --_pt-calendar-widget-badge-bg: var(--pt-calendar-widget-badge-bg, #daedff);
+  --_pt-calendar-widget-hover-bg: var(--pt-calendar-widget-hover-bg, rgb(0 0 0 / 0.06));
+  --_pt-calendar-widget-day-hover-bg: var(--pt-calendar-widget-day-hover-bg, rgb(0 0 0 / 0.04));
+  --_pt-calendar-widget-today-color: var(--pt-calendar-widget-today-color, #b7e2c6);
+  --_pt-calendar-widget-today-text-color: var(--pt-calendar-widget-today-text-color, #004d47);
+  --_pt-calendar-widget-vacation-color: var(--pt-calendar-widget-vacation-color, #e3e7ef);
+  --_pt-calendar-widget-planned-color: var(--pt-calendar-widget-planned-color, #a0a6b4);
+  --_pt-calendar-widget-event-color: var(--pt-calendar-widget-event-color, #ef0000);
+  --_pt-calendar-widget-learning-color: var(--pt-calendar-widget-learning-color, #0096b0);
+  --_pt-calendar-widget-holiday-color: var(--pt-calendar-widget-holiday-color, #f97316);
 
   display: block;
-  color: var(--pt-calendar-widget-text-color);
+  color: var(--_pt-calendar-widget-text-color);
   font-family: system-ui, sans-serif;
 }
 
@@ -35,7 +40,7 @@
   max-width: typography.rem(686px);
   padding: spacing.$sp-20;
   border-radius: typography.rem(20px);
-  background: var(--pt-calendar-widget-surface-color);
+  background: var(--_pt-calendar-widget-surface-color);
   box-shadow: 0 1px 4px rgb(16 24 40 / 0.12);
 
   &__head {
@@ -54,7 +59,7 @@
     display: inline-flex;
     align-items: center;
     gap: spacing.$sp-4;
-    color: var(--pt-calendar-widget-accent-color);
+    color: var(--_pt-calendar-widget-accent-color);
     text-decoration: none;
   }
 

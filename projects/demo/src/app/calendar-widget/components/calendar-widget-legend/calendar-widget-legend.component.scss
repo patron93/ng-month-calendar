@@ -11,7 +11,7 @@
   gap: spacing.$sp-8 spacing.$sp-20;
   margin: 0;
   padding: 0;
-  color: var(--pt-calendar-widget-muted-color);
+  color: var(--_pt-calendar-widget-muted-color);
   list-style: none;
   @include typography.font-bold-12;
 
@@ -26,31 +26,31 @@
     width: spacing.$sp-6;
     height: spacing.$sp-6;
     border-radius: 50%;
-    background: var(--pt-calendar-widget-event-color);
+    background: var(--_pt-calendar-widget-event-color);
 
     &[data-kind='event'] {
-      background: var(--pt-calendar-widget-event-color);
+      background: var(--_pt-calendar-widget-event-color);
     }
 
     &[data-kind='learning'] {
-      background: var(--pt-calendar-widget-learning-color);
+      background: var(--_pt-calendar-widget-learning-color);
     }
 
     &[data-kind='holiday'] {
-      background: var(--pt-calendar-widget-holiday-color);
+      background: var(--_pt-calendar-widget-holiday-color);
     }
   }
 
   &__hex polygon {
-    fill: var(--pt-calendar-widget-vacation-color);
-    stroke: var(--pt-calendar-widget-vacation-color);
+    fill: var(--_pt-calendar-widget-vacation-color);
+    stroke: var(--_pt-calendar-widget-vacation-color);
     stroke-width: 3;
     stroke-linejoin: round;
   }
 
   &__hex_planned polygon {
     fill: none;
-    stroke: var(--pt-calendar-widget-planned-color);
+    stroke: var(--_pt-calendar-widget-planned-color);
     stroke-width: 1.5;
   }
 }
