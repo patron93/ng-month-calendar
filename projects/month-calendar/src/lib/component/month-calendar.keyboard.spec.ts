@@ -1,9 +1,11 @@
 import { Component, LOCALE_ID, provideZonelessChangeDetection, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+
 import { CALENDAR_CLOCK } from '../clock';
-import { CalendarEvent, formatDayLabelDate, VisibleRange } from '../engine';
+import { CalendarEvent, DayOfWeek, formatDayLabelDate, KeyboardKey, VisibleRange, WeeksMode } from '../engine';
 import { CALENDAR_I18N_EN } from '../i18n';
-import { CalendarDayClick, CalendarEventClick, MonthCalendarComponent } from './month-calendar.component';
+import { MonthCalendarComponent } from './month-calendar.component';
+import type { CalendarDayClick, CalendarEventClick } from './month-calendar.models';
 
 const TODAY = new Date('2026-12-15T12:00:00Z');
 const DECEMBER = new Date('2026-12-15T12:00:00Z');
@@ -15,13 +17,13 @@ let clockNow: Date;
   imports: [MonthCalendarComponent],
   template: `
     <div [attr.dir]="dir()">
-      <cal-month-calendar
+      <pt-month-calendar
         [(viewDate)]="month"
         [events]="events()"
         [weeks]="weeks()"
         locale="en-US"
         timeZone="Europe/Warsaw"
-        [firstDayOfWeek]="1"
+        [firstDayOfWeek]="DayOfWeek.Monday"
         (dayClick)="dayClicks.push($event)"
         (eventClick)="eventClicks.push($event)"
         (rangeChange)="ranges.push($event)" />
@@ -29,9 +31,10 @@ let clockNow: Date;
   `,
 })
 class KeyboardHostComponent {
+  readonly DayOfWeek = DayOfWeek;
   readonly month = signal(DECEMBER);
   readonly dir = signal<string | null>(null);
-  readonly weeks = signal<'fixed' | 'auto'>('fixed');
+  readonly weeks = signal<WeeksMode>(WeeksMode.Fixed);
   readonly events = signal<CalendarEvent[]>([]);
   readonly ranges: VisibleRange[] = [];
   readonly dayClicks: CalendarDayClick[] = [];
@@ -100,7 +103,7 @@ describe('MonthCalendarComponent keyboard', () => {
       const fixture = createHost();
       await focusGrid(fixture);
 
-      await press(fixture, 'ArrowLeft');
+      await press(fixture, KeyboardKey.ArrowLeft);
 
       expectFocusOn(fixture, '2026-12-14');
     });
@@ -109,7 +112,7 @@ describe('MonthCalendarComponent keyboard', () => {
       const fixture = createHost();
       await focusGrid(fixture);
 
-      await press(fixture, 'ArrowRight');
+      await press(fixture, KeyboardKey.ArrowRight);
 
       expectFocusOn(fixture, '2026-12-16');
     });
@@ -118,7 +121,7 @@ describe('MonthCalendarComponent keyboard', () => {
       const fixture = createHost();
       await focusGrid(fixture);
 
-      await press(fixture, 'ArrowUp');
+      await press(fixture, KeyboardKey.ArrowUp);
 
       expectFocusOn(fixture, '2026-12-08');
     });
@@ -127,7 +130,7 @@ describe('MonthCalendarComponent keyboard', () => {
       const fixture = createHost();
       await focusGrid(fixture);
 
-      await press(fixture, 'ArrowDown');
+      await press(fixture, KeyboardKey.ArrowDown);
 
       expectFocusOn(fixture, '2026-12-22');
     });
@@ -136,10 +139,10 @@ describe('MonthCalendarComponent keyboard', () => {
       const fixture = createHost();
       await focusGrid(fixture);
 
-      await press(fixture, 'Home');
+      await press(fixture, KeyboardKey.Home);
       expectFocusOn(fixture, '2026-12-14');
 
-      await press(fixture, 'End');
+      await press(fixture, KeyboardKey.End);
       expectFocusOn(fixture, '2026-12-20');
     });
 
@@ -147,7 +150,7 @@ describe('MonthCalendarComponent keyboard', () => {
       const fixture = createHost();
       await focusGrid(fixture);
 
-      await press(fixture, 'PageUp');
+      await press(fixture, KeyboardKey.PageUp);
 
       expectFocusOn(fixture, '2026-11-15');
       expect(fixture.componentInstance.calendar().viewDate().toISOString()).toBe('2026-11-14T23:00:00.000Z');
@@ -161,7 +164,7 @@ describe('MonthCalendarComponent keyboard', () => {
       expectFocusOn(fixture, '2027-01-31');
       const rangesBefore = fixture.componentInstance.ranges.length;
 
-      await press(fixture, 'PageDown');
+      await press(fixture, KeyboardKey.PageDown);
 
       expectFocusOn(fixture, '2027-02-28');
       expect(fixture.componentInstance.month().toISOString()).toBe('2027-02-27T23:00:00.000Z');
@@ -172,11 +175,11 @@ describe('MonthCalendarComponent keyboard', () => {
     it('moves focus into the next month when arrowing past the last visible day', async () => {
       clockNow = new Date('2026-12-28T12:00:00Z');
       const fixture = createHost();
-      fixture.componentInstance.weeks.set('auto');
+      fixture.componentInstance.weeks.set(WeeksMode.Auto);
       await focusGrid(fixture);
       const rangesBefore = fixture.componentInstance.ranges.length;
 
-      await press(fixture, 'ArrowDown');
+      await press(fixture, KeyboardKey.ArrowDown);
 
       expectFocusOn(fixture, '2027-01-04');
       expect(fixture.componentInstance.month().toISOString()).toBe('2027-01-03T23:00:00.000Z');
@@ -187,7 +190,7 @@ describe('MonthCalendarComponent keyboard', () => {
       const fixture = createHost();
       await focusGrid(fixture);
 
-      (fixture.nativeElement.querySelector('.cal-month__next') as HTMLButtonElement).click();
+      (fixture.nativeElement.querySelector('.pt-month-calendar__next') as HTMLButtonElement).click();
       await settle(fixture);
 
       const tabbable = fixture.nativeElement.querySelectorAll('[role="gridcell"][tabindex="0"]');
@@ -221,7 +224,7 @@ describe('MonthCalendarComponent keyboard', () => {
       fixture.componentInstance.dir.set('rtl');
       await focusGrid(fixture);
 
-      await press(fixture, 'ArrowLeft');
+      await press(fixture, KeyboardKey.ArrowLeft);
 
       expectFocusOn(fixture, '2026-12-16');
     });
@@ -232,7 +235,7 @@ describe('MonthCalendarComponent keyboard', () => {
       const fixture = createHost();
       await focusGrid(fixture);
 
-      const event = await press(fixture, 'Enter');
+      const event = await press(fixture, KeyboardKey.Enter);
 
       expect(event.defaultPrevented).toBe(true);
       expect(fixture.componentInstance.dayClicks.map((click) => click.day.date)).toEqual(['2026-12-15']);
@@ -243,7 +246,7 @@ describe('MonthCalendarComponent keyboard', () => {
       const fixture = createHost();
       await focusGrid(fixture);
 
-      const event = await press(fixture, ' ');
+      const event = await press(fixture, KeyboardKey.Space);
 
       expect(event.defaultPrevented).toBe(true);
       expect(fixture.componentInstance.dayClicks.map((click) => click.day.date)).toEqual(['2026-12-15']);
@@ -256,10 +259,10 @@ describe('MonthCalendarComponent keyboard', () => {
       ]);
       await focusGrid(fixture);
 
-      const event = cell(fixture, '2026-12-15').querySelector('.cal-month__event') as HTMLElement;
+      const event = cell(fixture, '2026-12-15').querySelector('.pt-month-calendar__event') as HTMLElement;
       expect(event.getAttribute('tabindex')).toBe('0');
       event.focus();
-      await press(fixture, 'Enter');
+      await press(fixture, KeyboardKey.Enter);
 
       expect(fixture.componentInstance.eventClicks.map((click) => click.event.id)).toEqual([1]);
       expect(fixture.componentInstance.dayClicks).toHaveLength(0);
@@ -272,8 +275,8 @@ describe('MonthCalendarComponent keyboard', () => {
       ]);
       await focusGrid(fixture);
 
-      (cell(fixture, '2026-12-15').querySelector('.cal-month__event') as HTMLElement).focus();
-      await press(fixture, ' ');
+      (cell(fixture, '2026-12-15').querySelector('.pt-month-calendar__event') as HTMLElement).focus();
+      await press(fixture, KeyboardKey.Space);
 
       expect(fixture.componentInstance.eventClicks).toHaveLength(1);
       expect(fixture.componentInstance.dayClicks).toHaveLength(0);
@@ -309,9 +312,9 @@ describe('MonthCalendarComponent keyboard', () => {
       await settle(fixture);
       const root: HTMLElement = fixture.nativeElement;
 
-      expect(root.querySelector('.cal-month__prev')?.getAttribute('aria-label')).toBe(CALENDAR_I18N_EN.previousMonth);
-      expect(root.querySelector('.cal-month__next')?.getAttribute('aria-label')).toBe(CALENDAR_I18N_EN.nextMonth);
-      expect(root.querySelector('.cal-month__today')?.getAttribute('aria-label')).toBe(CALENDAR_I18N_EN.today);
+      expect(root.querySelector('.pt-month-calendar__prev')?.getAttribute('aria-label')).toBe(CALENDAR_I18N_EN.previousMonth);
+      expect(root.querySelector('.pt-month-calendar__next')?.getAttribute('aria-label')).toBe(CALENDAR_I18N_EN.nextMonth);
+      expect(root.querySelector('.pt-month-calendar__today')?.getAttribute('aria-label')).toBe(CALENDAR_I18N_EN.today);
     });
   });
 });

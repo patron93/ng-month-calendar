@@ -1,7 +1,8 @@
 import { Component, LOCALE_ID, provideZonelessChangeDetection, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+
 import { CALENDAR_CLOCK } from '../clock';
-import { CalendarEvent, VisibleRange } from '../engine';
+import { CalendarEvent, DayOfWeek, OverflowMode, VisibleRange, WeeksMode } from '../engine';
 import { CALENDAR_I18N_PL, provideCalendarI18n } from '../i18n';
 import { MonthCalendarComponent } from './month-calendar.component';
 
@@ -10,7 +11,13 @@ const DECEMBER = new Date('2026-12-15T12:00:00Z');
 
 function create(inputs: Record<string, unknown> = {}): ComponentFixture<MonthCalendarComponent> {
   const fixture = TestBed.createComponent(MonthCalendarComponent);
-  const values = { locale: 'en-US', firstDayOfWeek: 1, timeZone: 'Europe/Warsaw', viewDate: DECEMBER, ...inputs };
+  const values = {
+    locale: 'en-US',
+    firstDayOfWeek: DayOfWeek.Monday,
+    timeZone: 'Europe/Warsaw',
+    viewDate: DECEMBER,
+    ...inputs,
+  };
   for (const [name, value] of Object.entries(values)) {
     fixture.componentRef.setInput(name, value);
   }
@@ -59,16 +66,16 @@ describe('MonthCalendarComponent', () => {
 
       const days = fixture.nativeElement.querySelectorAll('[role="gridcell"]');
       expect(days).toHaveLength(42);
-      expect(fixture.nativeElement.querySelectorAll('.cal-month__week')).toHaveLength(6);
+      expect(fixture.nativeElement.querySelectorAll('.pt-month-calendar__week')).toHaveLength(6);
       expect(days[0].getAttribute('data-date')).toBe('2026-11-30');
       expect(fixture.nativeElement.querySelector('[role="grid"]').getAttribute('aria-label')).toBe('December 2026');
     });
 
     it('renders 5 rows (35 gridcells) for auto weeks', async () => {
-      const fixture = create({ weeks: 'auto' });
+      const fixture = create({ weeks: WeeksMode.Auto });
       await settle(fixture);
 
-      expect(fixture.nativeElement.querySelectorAll('.cal-month__week')).toHaveLength(5);
+      expect(fixture.nativeElement.querySelectorAll('.pt-month-calendar__week')).toHaveLength(5);
       expect(fixture.nativeElement.querySelectorAll('[role="gridcell"]')).toHaveLength(35);
     });
 
@@ -85,11 +92,19 @@ describe('MonthCalendarComponent', () => {
     });
 
     it('renders the loading overlay and aria-busy while loading', async () => {
-      const fixture = create({ loading: true });
+      const fixture = create({ isLoading: true });
       await settle(fixture);
 
       expect(fixture.nativeElement.querySelector('[role="grid"]').getAttribute('aria-busy')).toBe('true');
-      expect(fixture.nativeElement.querySelector('.cal-month__loading').textContent.trim()).toBe('Loading…');
+      expect(fixture.nativeElement.querySelector('.pt-month-calendar__loading').textContent.trim()).toBe('Loading…');
+    });
+
+    it('omits the loading overlay and aria-busy when isLoading is false', async () => {
+      const fixture = create({ isLoading: false });
+      await settle(fixture);
+
+      expect(fixture.nativeElement.querySelector('[role="grid"]').hasAttribute('aria-busy')).toBe(false);
+      expect(fixture.nativeElement.querySelector('.pt-month-calendar__loading')).toBeNull();
     });
   });
 
@@ -99,8 +114,8 @@ describe('MonthCalendarComponent', () => {
       await settle(fixture);
 
       const day = cell(fixture, '2026-12-10');
-      expect(day.querySelectorAll('.cal-month__event')).toHaveLength(3);
-      const more = day.querySelector('.cal-month__more') as HTMLButtonElement;
+      expect(day.querySelectorAll('.pt-month-calendar__event')).toHaveLength(3);
+      const more = day.querySelector('.pt-month-calendar__more') as HTMLButtonElement;
       expect(more.textContent?.trim()).toBe('+2 more');
 
       const moreSpy = vi.fn();
@@ -117,14 +132,28 @@ describe('MonthCalendarComponent', () => {
       expect(daySpy).not.toHaveBeenCalled();
     });
 
-    it.each(['scroll', 'expand'] as const)('shows all 5 events and no "+N" link for overflow %s', async (overflow) => {
+    it.each([OverflowMode.Scroll, OverflowMode.Expand])('shows all 5 events and no "+N" link for overflow %s', async (overflow) => {
       const fixture = create({ events: fiveEventsOnDecember10(), overflow });
       await settle(fixture);
 
-      expect(cell(fixture, '2026-12-10').querySelectorAll('.cal-month__event')).toHaveLength(5);
-      expect(fixture.nativeElement.querySelector('.cal-month__more')).toBeNull();
-      expect(fixture.nativeElement.classList.contains(`cal-month--overflow-${overflow}`)).toBe(true);
+      expect(cell(fixture, '2026-12-10').querySelectorAll('.pt-month-calendar__event')).toHaveLength(5);
+      expect(fixture.nativeElement.querySelector('.pt-month-calendar__more')).toBeNull();
+      expect(fixture.nativeElement.classList.contains(`pt-month-calendar_overflow-${overflow}`)).toBe(true);
     });
+
+    it.each([OverflowMode.More, OverflowMode.Scroll, OverflowMode.Expand])(
+      'host carries only the pt-month-calendar_overflow-%s modifier for that mode',
+      async (overflow) => {
+        const fixture = create({ events: fiveEventsOnDecember10(), overflow });
+        await settle(fixture);
+
+        const host: HTMLElement = fixture.nativeElement;
+        expect(host.classList.contains('pt-month-calendar')).toBe(true);
+        for (const mode of [OverflowMode.More, OverflowMode.Scroll, OverflowMode.Expand]) {
+          expect(host.classList.contains(`pt-month-calendar_overflow-${mode}`)).toBe(mode === overflow);
+        }
+      },
+    );
   });
 
   describe('navigation and rangeChange (AC 11)', () => {
@@ -161,7 +190,7 @@ describe('MonthCalendarComponent', () => {
       fixture.componentInstance.rangeChange.subscribe((range) => ranges.push(range));
       await settle(fixture);
 
-      (fixture.nativeElement.querySelector('.cal-month__next') as HTMLButtonElement).click();
+      (fixture.nativeElement.querySelector('.pt-month-calendar__next') as HTMLButtonElement).click();
       await fixture.whenStable();
 
       expect(ranges).toHaveLength(2);
@@ -209,17 +238,17 @@ describe('MonthCalendarComponent', () => {
       });
       await settle(fixture);
 
-      const today = fixture.nativeElement.querySelector('.cal-month__today') as HTMLElement;
-      const previous = fixture.nativeElement.querySelector('.cal-month__prev') as HTMLElement;
+      const today = fixture.nativeElement.querySelector('.pt-month-calendar__today') as HTMLElement;
+      const previous = fixture.nativeElement.querySelector('.pt-month-calendar__prev') as HTMLElement;
       expect(today.textContent?.trim()).toBe('Heute');
       expect(previous.getAttribute('aria-label')).toBe('Poprzedni miesiąc');
-      expect(cell(fixture, '2026-12-10').querySelector('.cal-month__more')?.textContent?.trim()).toBe('2 mehr');
+      expect(cell(fixture, '2026-12-10').querySelector('.pt-month-calendar__more')?.textContent?.trim()).toBe('2 mehr');
 
       fixture.componentRef.setInput('i18n', { more: (count: number) => `${count} weitere` });
       await settle(fixture);
 
       expect(today.textContent?.trim()).toBe('Dziś');
-      expect(cell(fixture, '2026-12-10').querySelector('.cal-month__more')?.textContent?.trim()).toBe('2 weitere');
+      expect(cell(fixture, '2026-12-10').querySelector('.pt-month-calendar__more')?.textContent?.trim()).toBe('2 weitere');
     });
   });
 
@@ -236,15 +265,18 @@ describe('MonthCalendarComponent', () => {
       await settle(fixture);
 
       const root: HTMLElement = fixture.nativeElement;
-      const event = root.querySelector('.cal-month__event') as HTMLElement;
-      expect(event.style.getPropertyValue('--cal-event-bg')).toBe('#ff0000');
+      const event = root.querySelector('.pt-month-calendar__event') as HTMLElement;
+      expect(event.style.getPropertyValue('--pt-month-calendar-event-bg')).toBe('#ff0000');
       const colored = Array.from(root.querySelectorAll<HTMLElement>('*')).filter(
-        (element) => element.style.getPropertyValue('--cal-event-bg') !== '',
+        (element) => element.style.getPropertyValue('--pt-month-calendar-event-bg') !== '',
       );
       expect(colored).toEqual([event]);
       expect(event.classList.contains('custom')).toBe(true);
       expect(event.classList.contains('vip')).toBe(true);
       expect(cell(fixture, '2026-12-25').classList.contains('holiday')).toBe(true);
+      expect(event.classList.contains('pt-month-calendar__event')).toBe(true);
+      expect(event.classList.contains('pt-month-calendar__event_timed')).toBe(true);
+      expect(cell(fixture, '2026-12-25').classList.contains('pt-month-calendar__day')).toBe(true);
     });
   });
 
@@ -253,29 +285,29 @@ describe('MonthCalendarComponent', () => {
       const fixture = create({ events: [timedEvent(1, 'Standup', '2026-12-10T09:00:00', '2026-12-10T09:30:00')] });
       await settle(fixture);
 
-      const event = cell(fixture, '2026-12-10').querySelector('.cal-month__event--timed') as HTMLElement;
-      expect(event.querySelector('.cal-month__event-dot')).not.toBeNull();
-      expect(event.querySelector('.cal-month__event-time')?.textContent).toContain('9:00');
-      expect(event.querySelector('.cal-month__event-title')?.textContent).toBe('Standup');
+      const event = cell(fixture, '2026-12-10').querySelector('.pt-month-calendar__event_timed') as HTMLElement;
+      expect(event.querySelector('.pt-month-calendar__event-dot')).not.toBeNull();
+      expect(event.querySelector('.pt-month-calendar__event-time')?.textContent).toContain('9:00');
+      expect(event.querySelector('.pt-month-calendar__event-title')?.textContent?.trim()).toBe('Standup');
       expect(event.getAttribute('aria-label')).toContain('Standup');
     });
 
     it('renders all-day and multi-day events as bars spanning their columns', async () => {
       const events: CalendarEvent[] = [
-        { id: 1, title: 'Holiday', start: '2026-12-07', end: '2026-12-09', allDay: true },
+        { id: 1, title: 'Holiday', start: '2026-12-07', end: '2026-12-09', isAllDay: true },
         { id: 2, title: 'Night', start: '2026-12-14T22:00:00', end: '2026-12-15T02:00:00' },
       ];
       const fixture = create({ events });
       await settle(fixture);
 
-      const holiday = cell(fixture, '2026-12-07').querySelector('.cal-month__event--bar') as HTMLElement;
-      expect(holiday.style.getPropertyValue('--_cal-span')).toBe('3');
+      const holiday = cell(fixture, '2026-12-07').querySelector('.pt-month-calendar__event_bar') as HTMLElement;
+      expect(holiday.style.getPropertyValue('--_pt-month-calendar-span')).toBe('3');
       expect(holiday.hasAttribute('data-all-day')).toBe(true);
       expect(holiday.hasAttribute('data-continues-before')).toBe(false);
 
-      const night = cell(fixture, '2026-12-14').querySelector('.cal-month__event--bar') as HTMLElement;
-      expect(night.style.getPropertyValue('--_cal-span')).toBe('2');
-      expect(night.querySelector('.cal-month__event-dot')).toBeNull();
+      const night = cell(fixture, '2026-12-14').querySelector('.pt-month-calendar__event_bar') as HTMLElement;
+      expect(night.style.getPropertyValue('--_pt-month-calendar-span')).toBe('2');
+      expect(night.querySelector('.pt-month-calendar__event-dot')).toBeNull();
     });
   });
 
@@ -294,8 +326,8 @@ describe('MonthCalendarComponent', () => {
       const root: HTMLElement = fixture.nativeElement;
       expect(root.textContent).not.toContain('Broken');
       expect(root.textContent).toContain('Fine');
-      const ours = warn.mock.calls.filter((args) => String(args[0]).includes('cal-month-calendar'));
-      expect(ours).toHaveLength(1);
+      const ours = warn.mock.calls.filter((args) => String(args[0]).startsWith('[pt-month-calendar]'));
+      expect(ours).toEqual([['[pt-month-calendar] Skipped event "1": end-before-start.']]);
     });
   });
 });
@@ -303,16 +335,17 @@ describe('MonthCalendarComponent', () => {
 @Component({
   imports: [MonthCalendarComponent],
   template: `
-    <cal-month-calendar
+    <pt-month-calendar
       [(viewDate)]="month"
       locale="en-US"
       timeZone="Europe/Warsaw"
-      [firstDayOfWeek]="1"
+      [firstDayOfWeek]="DayOfWeek.Monday"
       (rangeChange)="ranges.push($event)"
       (viewDateChange)="changes.push($event)" />
   `,
 })
 class HostComponent {
+  readonly DayOfWeek = DayOfWeek;
   readonly month = signal(DECEMBER);
   readonly ranges: VisibleRange[] = [];
   readonly changes: Date[] = [];

@@ -48,7 +48,7 @@ describe('demo app', () => {
   }
 
   function calendarElements(): HTMLElement[] {
-    return fixture.debugElement.queryAll(By.css('cal-month-calendar')).map((el) => el.nativeElement as HTMLElement);
+    return fixture.debugElement.queryAll(By.css('pt-month-calendar')).map((el) => el.nativeElement as HTMLElement);
   }
 
   it('renders the four example calendars', () => {
@@ -75,7 +75,7 @@ describe('demo app', () => {
     (ruButton?.nativeElement as HTMLButtonElement).click();
 
     const todayText = (): string | undefined =>
-      calendarElements()[1].querySelector('.cal-month__today')?.textContent?.trim();
+      calendarElements()[1].querySelector('.pt-month-calendar__today')?.textContent?.trim();
     await settle(() => todayText() === 'Сегодня');
     expect(todayText()).toBe('Сегодня');
   });

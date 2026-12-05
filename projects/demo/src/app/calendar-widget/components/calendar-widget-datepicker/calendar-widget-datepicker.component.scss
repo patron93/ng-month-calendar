@@ -8,22 +8,22 @@
 
 .pt-calendar-widget-datepicker {
   &__calendar {
-    --cal-cell-min-height: #{typography.rem(40px)};
-    --cal-padding: 0;
-    --cal-border-width: 0;
-    --cal-weekend-bg: transparent;
-    --cal-today-bg: transparent;
-    --cal-today-fg: var(--pt-calendar-widget-text-color);
-    --cal-outside-opacity: 1;
-    --cal-font-size: #{typography.rem(14px)};
-    --cal-weekday-font-size: #{typography.rem(14px)};
-    --cal-gap: 0;
-    --cal-lane-gap: 0;
-    --cal-radius: #{geometry.$rd-4};
-    --cal-fg: var(--pt-calendar-widget-text-color);
-    --cal-muted-fg: var(--pt-calendar-widget-text-color);
-    --cal-focus-ring-color: var(--pt-calendar-widget-focus-color);
-    --cal-focus-ring-offset: -2px;
+    --pt-month-calendar-cell-min-height: #{typography.rem(40px)};
+    --pt-month-calendar-padding: 0;
+    --pt-month-calendar-border-width: 0;
+    --pt-month-calendar-weekend-bg: transparent;
+    --pt-month-calendar-today-bg: transparent;
+    --pt-month-calendar-today-fg: var(--pt-calendar-widget-text-color);
+    --pt-month-calendar-outside-opacity: 1;
+    --pt-month-calendar-font-size: #{typography.rem(14px)};
+    --pt-month-calendar-weekday-font-size: #{typography.rem(14px)};
+    --pt-month-calendar-gap: 0;
+    --pt-month-calendar-lane-gap: 0;
+    --pt-month-calendar-radius: #{geometry.$rd-4};
+    --pt-month-calendar-fg: var(--pt-calendar-widget-text-color);
+    --pt-month-calendar-muted-fg: var(--pt-calendar-widget-text-color);
+    --pt-month-calendar-focus-ring-color: var(--pt-calendar-widget-focus-color);
+    --pt-month-calendar-focus-ring-offset: -2px;
   }
 
   &__toolbar {

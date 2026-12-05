@@ -4,14 +4,19 @@ import {
   CALENDAR_I18N_EN,
   CALENDAR_I18N_PL,
   CALENDAR_I18N_RU,
-  CalDayNumberDirective,
   CalendarEvent,
   CalendarI18n,
-  CalEventDirective,
-  CalMoreDirective,
-  CalToolbarDirective,
+  DayOfWeek,
+  EventPosition,
   MonthCalendarComponent,
+  MultiDayMode,
+  OverflowMode,
+  PtDayNumberDirective,
+  PtEventDirective,
+  PtMoreDirective,
+  PtToolbarDirective,
   VisibleRange,
+  WeeksMode,
 } from 'ng-month-calendar';
 import { calendarDictionary } from './app.config';
 import { CalendarWidgetComponent } from './calendar-widget';
@@ -103,13 +108,26 @@ function edgeEvents(today: string): DemoEvent[] {
 
 @Component({
   selector: 'app-root',
-  imports: [CalendarWidgetComponent, MonthCalendarComponent, CalEventDirective, CalMoreDirective, CalDayNumberDirective, CalToolbarDirective],
+  imports: [
+    CalendarWidgetComponent,
+    MonthCalendarComponent,
+    PtDayNumberDirective,
+    PtEventDirective,
+    PtMoreDirective,
+    PtToolbarDirective,
+  ],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class App {
   private readonly clock = inject(CALENDAR_CLOCK);
   private readonly today = localKey(this.clock());
+
+  protected readonly DayOfWeek = DayOfWeek;
+  protected readonly EventPosition = EventPosition;
+  protected readonly MultiDayMode = MultiDayMode;
+  protected readonly OverflowMode = OverflowMode;
+  protected readonly WeeksMode = WeeksMode;
 
   protected readonly languages: readonly Language[] = ['en', 'ru', 'pl'];
   protected readonly language = signal<Language>('en');
@@ -125,7 +143,7 @@ export class App {
     loader: ({ params }) => fakeFetch(params),
   });
   protected readonly events = computed(() => this.eventsResource.value() ?? []);
-  protected readonly loading = this.eventsResource.isLoading;
+  protected readonly isLoading = this.eventsResource.isLoading;
   protected readonly selected = signal<DemoEvent | undefined>(undefined);
 
   // Example 2: custom templates.

@@ -14,28 +14,30 @@ import '@angular/compiler';
 import { Component, destroyPlatform, LOCALE_ID, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
+
 import { CALENDAR_CLOCK } from '../clock';
-import { CalendarEvent } from '../engine';
+import { CalendarEvent, WeeksMode } from '../engine';
 import { MonthCalendarComponent } from './month-calendar.component';
 
 const EVENTS: CalendarEvent[] = [
   { id: 1, title: 'Standup', start: '2026-12-10T09:00:00', end: '2026-12-10T09:30:00' },
-  { id: 2, title: 'Conference', start: '2026-12-14', end: '2026-12-16', allDay: true },
+  { id: 2, title: 'Conference', start: '2026-12-14', end: '2026-12-16', isAllDay: true },
 ];
 
 @Component({
-  selector: 'cal-ssr-host',
+  selector: 'pt-ssr-host',
   imports: [MonthCalendarComponent],
-  template: `<cal-month-calendar
+  template: `<pt-month-calendar
     [viewDate]="viewDate"
     [events]="events"
     locale="en-US"
     timeZone="Europe/Warsaw"
-    weeks="fixed"
+    [weeks]="weeks"
   />`,
 })
 class HostComponent {
   readonly viewDate = new Date('2026-12-15T12:00:00Z');
+  readonly weeks = WeeksMode.Fixed;
   readonly events = EVENTS;
 }
 
@@ -58,7 +60,7 @@ async function render(): Promise<string> {
           },
           context,
         ),
-      { document: '<html><body><cal-ssr-host></cal-ssr-host></body></html>' },
+      { document: '<html><body><pt-ssr-host></pt-ssr-host></body></html>' },
     );
   } finally {
     globals.ngDevMode = devMode;
@@ -79,5 +81,7 @@ describe('MonthCalendarComponent SSR', () => {
     expect(html).toContain('role="grid"');
     expect(html.match(/role="gridcell"/g)).toHaveLength(42);
     expect(html).toContain('Standup');
+    expect(html).toContain('pt-month-calendar__grid');
+    expect(html).toContain('pt-month-calendar__event_bar');
   });
 });

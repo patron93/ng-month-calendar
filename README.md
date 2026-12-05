@@ -1,14 +1,14 @@
 # ng-month-calendar
 
-Headless, customizable month-view event calendar for Angular 22. A TypeScript engine builds the grid, lays out events and computes the visible range; the `<cal-month-calendar>` component renders it. Every visual value is a `--cal-*` CSS custom property, and every visual part can be replaced with an `ng-template`.
+Headless, customizable month-view event calendar for Angular 22. A TypeScript engine builds the grid, lays out events and computes the visible range; the `<pt-month-calendar>` component renders it. Every visual value is a `--pt-month-calendar-*` CSS custom property, and every visual part can be replaced with an `ng-template`.
 
-Spec: [docs/features/001-month-calendar.md](docs/features/001-month-calendar.md). Full API and theming tables: [projects/month-calendar/README.md](projects/month-calendar/README.md).
+Spec: [docs/features/001-month-calendar.md](docs/features/001-month-calendar.md). Full API and theming tables: [projects/month-calendar/README.md](projects/month-calendar/README.md). Breaking changes from 0.0.1: [projects/month-calendar/CHANGELOG.md](projects/month-calendar/CHANGELOG.md).
 
 ## Features
 
-- Month view with fixed (6 rows) or automatic row count, and a configurable first day of week.
-- Multi-day events as bars (`multiDayMode="span"`) or as a copy per day (`"repeat"`).
-- Overflow handling: `"more"` with a "+N more" link, `"scroll"`, or `"expand"`.
+- Month view with fixed (6 rows) or automatic row count (`WeeksMode.Fixed` / `WeeksMode.Auto`), and a configurable first day of week (`DayOfWeek`).
+- Multi-day events as bars (`MultiDayMode.Span`) or as a copy per day (`MultiDayMode.Repeat`).
+- Overflow handling: `OverflowMode.More` with a "+N more" link, `OverflowMode.Scroll`, or `OverflowMode.Expand`.
 - `rangeChange` with the visible dates, for loading only the events you need.
 - Time zones (IANA names, DST-safe day math) and all-day events.
 - Replaceable parts: toolbar, weekday header, day cell, day number, event, "+N more", loading.
@@ -28,7 +28,7 @@ import { CalendarEvent, MonthCalendarComponent } from 'ng-month-calendar';
 
 @Component({
   imports: [MonthCalendarComponent],
-  template: `<cal-month-calendar [events]="events" [(viewDate)]="month" timeZone="Europe/Warsaw" />`,
+  template: `<pt-month-calendar [events]="events" [(viewDate)]="month" timeZone="Europe/Warsaw" />`,
 })
 export class ScheduleComponent {
   readonly month = signal(new Date());
@@ -46,23 +46,23 @@ Date-only strings (`'2026-12-11'`) are all-day events; `end` is inclusive for th
 Each part is an `ng-template` directive; the library keeps the part's wrapper and replaces its content.
 
 ```html
-<cal-month-calendar [events]="events" multiDayMode="repeat" overflow="expand">
-  <ng-template calEvent [calEventOf]="events" let-event let-position="position">
-    <span class="chip" [class.cut]="position !== 'single'">{{ event.title }}</span>
+<pt-month-calendar [events]="events" [multiDayMode]="MultiDayMode.Repeat" [overflow]="OverflowMode.Expand">
+  <ng-template ptEvent [ptEventOf]="events" let-event let-position="position">
+    <span class="chip" [class.cut]="position !== EventPosition.Single">{{ event.title }}</span>
   </ng-template>
-  <ng-template calMore let-count="count">+{{ count }} more</ng-template>
-</cal-month-calendar>
+  <ng-template ptMore let-count="count">+{{ count }} more</ng-template>
+</pt-month-calendar>
 ```
 
 ## Theming
 
-Override `--cal-*` tokens on any ancestor. The library ships no named themes.
+Override `--pt-month-calendar-*` tokens on any ancestor. The library ships no named themes.
 
 ```css
 .brand-calendar {
-  --cal-border-color: #d6d3d1;
-  --cal-today-bg: #fef3c7;
-  --cal-event-radius: 2px;
+  --pt-month-calendar-border-color: #d6d3d1;
+  --pt-month-calendar-today-bg: #fef3c7;
+  --pt-month-calendar-event-radius: 2px;
 }
 ```
 
