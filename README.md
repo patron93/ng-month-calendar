@@ -12,7 +12,7 @@ Spec: [docs/features/001-month-calendar.md](docs/features/001-month-calendar.md)
 - `rangeChange` with the visible dates, for loading only the events you need.
 - Time zones (IANA names, DST-safe day math) and all-day events.
 - Replaceable parts: toolbar, weekday header, day cell, day number, event, "+N more", loading.
-- Keyboard navigation and ARIA grid roles; SSR-safe.
+- Keyboard navigation and ARIA grid roles.
 - Built-in dictionaries for `en`, `ru` and `pl`, with a global provider and a per-instance override.
 - Zoneless-compatible, signal inputs, `OnPush`. Peer dependencies: `@angular/core` and `@angular/common` only.
 

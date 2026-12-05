@@ -6,6 +6,8 @@ Status: shipped
 
 Revision: 0.1.0 — pt prefix, enums, is/has/can booleans (breaking)
 
+Revision: 0.1.1 — engine/component/directives folder layout, SSR support and test removed
+
 ## Problem / motivation
 
 Apps keep needing a month view of events (schedules, bookings, vacations, deadlines), and existing calendar packages are either date pickers, too opinionated in markup and styling, or carry heavy dependencies. We want one calendar "engine" that can be dropped into any Angular app and made to look and behave like that app, without forking.
@@ -15,7 +17,7 @@ Apps keep needing a month view of events (schedules, bookings, vacations, deadli
 - Greenfield: a new Angular 22 workspace with one publishable library (built with ng-packagr) and one demo application that shows the customization options.
 - Two layers inside the library:
   1. **Engine** — pure TypeScript, no Angular imports: builds the month grid, lays out events, computes the visible range, handles navigation math and time-zone conversion. Usable on its own (headless).
-  2. **Component** — a standalone Angular component on top of the engine: signal inputs, `OnPush`, zoneless-compatible, SSR-safe (no direct `window`/`document` access outside browser-only hooks).
+  2. **Component** — a standalone Angular component on top of the engine: signal inputs, `OnPush`, zoneless-compatible (no direct `window`/`document` access outside browser-only hooks).
 - Runtime dependencies: `@angular/core` and `@angular/common` only (peer dependencies).
 
 ## In scope
@@ -140,7 +142,7 @@ Rules:
 14. Given an event with `color`, then its element sets `--pt-month-calendar-event-bg` to that value inline and no other element is affected; `dayClass`/`eventClass` results appear as classes.
 15. Given the component rendered with default styles, then every color, spacing, and size value in the library stylesheet comes from a `--pt-month-calendar-*` custom property.
 16. Given an event with `end < start`, then it is not rendered and a dev-mode warning is logged.
-17. Given server-side rendering, when the component renders, then it produces the grid without accessing browser-only globals.
+17. _(removed in 0.1.1 — SSR is not supported)_
 
 ## Usage examples
 
@@ -217,22 +219,21 @@ Agreed during planning (2026-12-04). Later zones follow these.
 - **Styles:** defaults only in `:host { --_pt-month-calendar-<name>: <literal> }`; every use site reads `var(--pt-month-calendar-<name>, var(--_pt-month-calendar-<name>))`, so ancestor overrides and inline per-event `--pt-month-calendar-event-bg` / `--pt-month-calendar-event-fg` win.
 - **Keyboard:** arrows ±1 / ±7 days (Left/Right swap when `closest('[dir]')` is RTL); Home/End → column 0/6; PageUp/PageDown → `addMonthsClamped`, sets `viewDate`; a target outside the shown month moves `viewDate`; focus moves via `afterNextRender` to `[data-date]`; roving tabindex (only the cell with focus, and events/more inside it, have `tabindex=0`); initial focus = today if in the shown month, else the 1st (`linkedSignal`).
 - **Clock:** `CALENDAR_CLOCK` token supplies `now` (fixed in tests).
-- **SSR test:** `@angular/platform-server` `renderApplication`, browser globals unavailable during render.
 - **Delivery:** one worktree / branch `agent/month-calendar`, one local commit per zone after a green `npm run validate`; no push, no PR, no CI (`.claude/sdd.json` `"ci": "manual"`).
 - Built-in dictionaries: en, ru, pl.
 
 ### Engine module layout
 
-`projects/month-calendar/src/lib/engine/`: `dates.helpers.ts`, `time-zone.helpers.ts`, `locale.helpers.ts`, `grid.helpers.ts` (`buildMonthGrid` → `MonthGrid { year, month, weeks[{ index, days: CalendarDay[7] }], range }`, `CalendarDay { date, year, month, day, dayOfWeek, column, isToday, isWeekend, isOutside }`), `range.helpers.ts`, `navigation.helpers.ts`, `format.helpers.ts`, `events.helpers.ts`, `order.helpers.ts`, `layout.helpers.ts` (`EventPlacement<T> { event, startCol, span, startDate, endDate, lane, isContinuedBefore, isContinuedAfter, position, isAllDay, isMultiDay, startMinutes }`), `overflow.helpers.ts` (`WeekLayout { week, laneCount, days: DayLayout { day, slots, visible, hidden, hiddenCount, events } }`), `month-view.helpers.ts` (`createMonthView(options)` → `{ grid, range, weeks, invalid }`), `keyboard.helpers.ts`. Types live in `engine.models.ts`, constants in `engine.constants.ts`; `index.ts` re-exports the public subset.
+`projects/month-calendar/src/lib/engine/` is split by theme: `date-time/` (`dates.helpers.ts`, `time-zone.helpers.ts`, `locale.helpers.ts`, `format.helpers.ts`), `grid/` (`grid.helpers.ts` (`buildMonthGrid` → `MonthGrid { year, month, weeks[{ index, days: CalendarDay[7] }], range }`, `CalendarDay { date, year, month, day, dayOfWeek, column, isToday, isWeekend, isOutside }`), `range.helpers.ts`, `navigation.helpers.ts`), `events/` (`events.helpers.ts`, `order.helpers.ts`), `layout/` (`layout.helpers.ts` (`EventPlacement<T> { event, startCol, span, startDate, endDate, lane, isContinuedBefore, isContinuedAfter, position, isAllDay, isMultiDay, startMinutes }`), `overflow.helpers.ts` (`WeekLayout { week, laneCount, days: DayLayout { day, slots, visible, hidden, hiddenCount, events } }`), `month-view.helpers.ts` (`createMonthView(options)` → `{ grid, range, weeks, invalid }`)), `keyboard/` (`keyboard.helpers.ts`). Each folder has `<folder>.models.ts`, `<folder>.constants.ts` (when it has constants) and an `index.ts` barrel; `engine/index.ts` re-exports the public subset.
 
-Other folders: `lib/component/month-calendar.{component,models,constants,helpers}.ts`; `lib/directives/pt-*.directive.ts` + `directives.models.ts` + `directives.helpers.ts`; `lib/clock/calendar-clock.token.ts`; `lib/i18n/calendar-i18n.{models,constants,helpers,providers}.ts`.
+Other folders: `lib/month-calendar/month-calendar.{component,models,constants,helpers}.ts`; `lib/directives/pt-*/pt-*.directive.ts` (one folder per directive) + `directives.models.ts` + `directives.helpers.ts`; `lib/clock/calendar-clock.token.ts`; `lib/i18n/calendar-i18n.{models,constants,helpers,providers}.ts`.
 
 ## Zones (delivery plan)
 
 Sequential, all on branch `agent/month-calendar`, one commit per zone. Tier: `light` → `implementer-light`, `standard` → `implementer`. Every zone ends with a green `npm run validate`.
 
 ### Z1 — Workspace scaffold & project contract
-- **z1-1 (light)** Scaffold with `npx @angular/cli@22.3.0 new` (in a scratch dir, copied in): library `month-calendar` (prefix `pt`), app `demo` (standalone, zoneless, CSS, no SSR, no routing), Vitest via `@angular/build:unit-test` + jsdom, `strictTemplates`. Add angular-eslint. README.md and docs/ unchanged; library peerDependencies only `@angular/core`, `@angular/common`; deps exactly the confirmed list.
+- **z1-1 (light)** Scaffold with `npx @angular/cli@22.3.0 new` (in a scratch dir, copied in): library `month-calendar` (prefix `pt`), app `demo` (standalone, zoneless, CSS, no routing), Vitest via `@angular/build:unit-test` + jsdom, `strictTemplates`. Add angular-eslint. README.md and docs/ unchanged; library peerDependencies only `@angular/core`, `@angular/common`; deps exactly the confirmed list.
 - **z1-2 (light)** Scripts: `validate` runs in order, failing fast: `policy:lint`, `node --test scripts/`, `lint`, `ng test month-calendar --watch=false`, `ng build month-calendar`, `ng test demo --watch=false`, `ng build demo`. `validate:changed` aliases `validate`. `scripts/policy-lint.mjs` fails on an unnumbered/non-3-digit/duplicate feature spec, a spec missing from docs/README.md, a missing CLAUDE.md `Shipped now:` line, or an invalid `.claude/sdd.json` `ci`; one `node:test` per case plus a passing case. `.claude/sdd.json` = `{ "ci": "manual", "protectedBranches": ["main"] }`. No CI workflow.
 - **z1-3 (light)** CLAUDE.md (Commands table incl. `git worktree add`, "Language: dialog Russian, artifacts English", "Shipped now: workspace scaffold"), `docs/architecture/01-tech-stack.md` (confirmed packages + versions), `docs/architecture/02-modules.md` (engine has no Angular imports → component depends on engine → demo uses only the public API).
 
@@ -242,13 +243,13 @@ Sequential, all on branch `agent/month-calendar`, one commit per zone. Tier: `li
 ### Z3 — Engine: events, ordering, layout, overflow
 - **z3-1 (light)** `events`, `order`, `layout`, `overflow`, `month-view` + specs. Acceptance: AC 3, 4, 5 (plus a property-style test over 3 generated fixtures), ordering fixture, AC 6–7 engine part (incl. `maxVisible: 0`), AC 8, AC 9 (UTC, Warsaw, Los Angeles, Kiritimati), Example 3, AC 16 engine part (`onInvalid` once per reason), events outside the range produce no placements.
 
-### Z4 — Component core, templates, i18n, SSR
+### Z4 — Component core, templates, i18n
 - **z4-1 (light)** i18n: `CalendarI18n`, `en`, `ru`, `CALENDAR_I18N`, `provideCalendarI18n`, merge; Signal provider; `ru` plurals for 1/2/5.
 - **z4-2 (light)** `CALENDAR_CLOCK`, 7 `Pt*Directive` template directives, `MonthCalendarComponent`: inputs, `viewDate` model, outputs, `prev`/`next`/`today`, default templates, BEM classes, data attributes, roles, loading, class hooks, inline event colors, token-based CSS; remove scaffold placeholder; library README API section. Acceptance (zoneless TestBed, fixed clock): AC 6, 7, 10 (one test per directive), 11, 13, 14, 16; timed single-day renders dot + time + title, all-day/multi-day render as bars.
-- **z4-3 (standard)** AC 17 SSR spec via `renderApplication`: HTML has `role="grid"` and 42 `role="gridcell"`; browser globals unavailable during render (node test environment or throwing getters, restored afterwards); approach noted in a code comment.
+- **z4-3 (standard)** _(removed in 0.1.1 — SSR is not supported; AC 17 and its spec removed)_
 
 ### Z5 — Accessibility & keyboard
-- **z5-1 (light)** `engine/keyboard.helpers.ts` + component wiring. Acceptance: AC 12, one test per key (incl. PageDown 2027-01-31 → 2027-02-28 with model + single `rangeChange`, RTL ArrowLeft = +1, Enter/Space → `dayClick`, Enter on event → only `eventClick`); exactly one `gridcell` with `tabindex="0"` that is `document.activeElement`; crossing the grid edge changes month; `aria-label` from `i18n.dayLabel`, `aria-current="date"` on today, toolbar labels; SSR spec still passes.
+- **z5-1 (light)** `engine/keyboard/keyboard.helpers.ts` + component wiring. Acceptance: AC 12, one test per key (incl. PageDown 2027-01-31 → 2027-02-28 with model + single `rangeChange`, RTL ArrowLeft = +1, Enter/Space → `dayClick`, Enter on event → only `eventClick`); exactly one `gridcell` with `tabindex="0"` that is `document.activeElement`; crossing the grid edge changes month; `aria-label` from `i18n.dayLabel`, `aria-current="date"` on today, toolbar labels.
 
 ### Z6 — Styling tokens
 - **z6-1 (light)** Full token set (colors, spacing, radii, borders, fonts, sizes, row/lane heights, z-indices, scroll max height) + stylesheet guard test + Theming table in the library README. Acceptance: AC 15 guard (fails on literal colors, non-`%`/`fr` dimensions, literal z-index/font-weight/line-height/opacity, `var()` outside `--pt-month-calendar-*`/`--_pt-month-calendar-*`, a `--_pt-month-calendar-x` without its `var(--pt-month-calendar-x, var(--_pt-month-calendar-x))` use; a negative fixture proves each rule); RTL guard rejects physical properties; every `--pt-month-calendar-*` token documented.
@@ -260,7 +261,7 @@ Sequential, all on branch `agent/month-calendar`, one commit per zone. Tier: `li
 
 - Runtime (peer): `@angular/core`, `@angular/common` ^22.3.0.
 - Browser/Node `Intl` (`DateTimeFormat` with `timeZone`, `Locale` week info, `PluralRules`).
-- Dev: `@angular/core`, `common`, `compiler`, `compiler-cli`, `platform-browser`, `platform-server` 22.3.2; `@angular/cli`, `@angular/build`, `ng-packagr` 22.3.0; `typescript` ~6.0.2; `tslib` ^2.3.0; `rxjs` ~7.8.0; `vitest` ^5.0.0; `jsdom` ^31.0.0 (requires node ≥ 24.15.0); `angular-eslint` 22.8.0; `eslint` 10.16.0; `typescript-eslint` 8.72.2 and `@eslint/js` ^10.0.1 (added by the angular-eslint schematic). No zone.js, router or forms. Source of truth: [docs/architecture/01-tech-stack.md](../architecture/01-tech-stack.md).
+- Dev: `@angular/core`, `common`, `compiler`, `compiler-cli`, `platform-browser` 22.3.2; `@angular/cli`, `@angular/build`, `ng-packagr` 22.3.0; `typescript` ~6.0.2; `tslib` ^2.3.0; `rxjs` ~7.8.0; `vitest` ^5.0.0; `jsdom` ^31.0.0 (requires node ≥ 24.15.0); `angular-eslint` 22.8.0; `eslint` 10.16.0; `typescript-eslint` 8.72.2 and `@eslint/js` ^10.0.1 (added by the angular-eslint schematic). No zone.js, router or forms. Source of truth: [docs/architecture/01-tech-stack.md](../architecture/01-tech-stack.md).
 
 ## Open questions
 

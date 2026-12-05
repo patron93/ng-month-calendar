@@ -5,6 +5,7 @@ Conventions for `projects/month-calendar`. Applied by hand: no `@stylistic` lint
 ## Layout
 
 - Each folder has an `index.ts` barrel. Use `export type {...}` for type-only exports.
+- Folders: the engine is split by theme (`date-time`, `grid`, `events`, `layout`, `keyboard`); one folder per directive (`directives/pt-<name>/`); the component folder is named after the component (`month-calendar/`).
 - File suffixes: `*.models.ts` (types, interfaces, enums), `*.constants.ts` (UPPER_SNAKE values), `*.helpers.ts` (functions), `*.component.ts` / `*.directive.ts` (classes).
 - No top-level declarations in `*.component.ts`.
 - Specs sit next to the code as `<name>.spec.ts`.
@@ -34,5 +35,5 @@ Conventions for `projects/month-calendar`. Applied by hand: no `@stylistic` lint
 - BEM: host block `pt-month-calendar`, elements `pt-month-calendar__x`, modifiers with a single underscore (`pt-month-calendar_overflow-more`, `pt-month-calendar__event_bar`, `pt-month-calendar__event_timed`). Data attributes are unchanged.
 - CSS tokens: `--pt-month-calendar-<name>`; private `--_pt-month-calendar-<name>`. Stylesheets stay plain CSS.
 - Kept names: `MonthCalendarComponent`, `CALENDAR_CLOCK`, `CALENDAR_I18N*`, `provideCalendarI18n` (returns `Provider`), `Calendar*` types.
-- `projects/month-calendar/package.json` version is `0.1.0`.
+- `projects/month-calendar/package.json` version is `0.1.1`.
 - `projects/month-calendar/CHANGELOG.md` is the only file that keeps the pre-0.1.0 names (rename table).

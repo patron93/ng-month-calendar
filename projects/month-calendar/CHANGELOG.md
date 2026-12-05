@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+Internal only: no public API change.
+
+- Engine files are grouped by theme (`date-time`, `grid`, `events`, `layout`, `keyboard`); the component folder is `lib/month-calendar/`; each directive has its own folder.
+- SSR is no longer a supported or tested target: the SSR test and the `@angular/platform-server` dev dependency are removed.
+
 ## 0.1.0
 
 Breaking: the public API moves to the `pt` prefix, string modes become enums, and booleans

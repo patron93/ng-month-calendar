@@ -2,7 +2,7 @@ import { Component, LOCALE_ID, provideZonelessChangeDetection, signal } from '@a
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CALENDAR_CLOCK } from '../clock';
-import { MonthCalendarComponent } from '../component/month-calendar.component';
+import { MonthCalendarComponent } from '../month-calendar/month-calendar.component';
 import { CalendarEvent, DayOfWeek, EventPosition } from '../engine';
 import {
   PtDayDirective,
