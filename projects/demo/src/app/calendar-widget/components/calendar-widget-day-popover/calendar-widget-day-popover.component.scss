@@ -15,9 +15,9 @@
   padding: spacing.$sp-12 spacing.$sp-16;
   border: 0;
   border-radius: geometry.$rd-16;
-  background: var(--pt-calendar-widget-surface-color);
+  background: var(--_pt-calendar-widget-popover-bg);
   box-shadow: 0 8px 24px rgb(16 24 40 / 0.2);
-  color: var(--pt-calendar-widget-text-color);
+  color: var(--_pt-calendar-widget-text-color);
   overflow: visible;
 
   &__head {
@@ -36,7 +36,7 @@
     padding: 0 spacing.$sp-4;
     border: 0;
     background: transparent;
-    color: var(--pt-calendar-widget-muted-color);
+    color: var(--_pt-calendar-widget-muted-color);
     font-size: typography.rem(20px);
     line-height: 1;
     cursor: pointer;
@@ -65,18 +65,18 @@
     height: spacing.$sp-4;
     margin-top: spacing.$sp-4;
     border-radius: 50%;
-    background: var(--pt-calendar-widget-event-color);
+    background: var(--_pt-calendar-widget-event-color);
 
     &[data-kind='event'] {
-      background: var(--pt-calendar-widget-event-color);
+      background: var(--_pt-calendar-widget-event-color);
     }
 
     &[data-kind='learning'] {
-      background: var(--pt-calendar-widget-learning-color);
+      background: var(--_pt-calendar-widget-learning-color);
     }
 
     &[data-kind='holiday'] {
-      background: var(--pt-calendar-widget-holiday-color);
+      background: var(--_pt-calendar-widget-holiday-color);
     }
   }
 
@@ -92,11 +92,11 @@
   &__sub,
   &__empty {
     @include typography.font-regular-12;
-    color: var(--pt-calendar-widget-muted-color);
+    color: var(--_pt-calendar-widget-muted-color);
   }
 
   &__status {
     @include typography.font-bold-14;
-    color: var(--pt-calendar-widget-muted-color);
+    color: var(--_pt-calendar-widget-muted-color);
   }
 }

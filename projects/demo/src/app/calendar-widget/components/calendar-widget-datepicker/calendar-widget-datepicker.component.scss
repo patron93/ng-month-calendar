@@ -8,21 +8,22 @@
 
 .pt-calendar-widget-datepicker {
   &__calendar {
+    --pt-month-calendar-bg: transparent;
     --pt-month-calendar-cell-min-height: #{typography.rem(40px)};
     --pt-month-calendar-padding: 0;
     --pt-month-calendar-border-width: 0;
     --pt-month-calendar-weekend-bg: transparent;
     --pt-month-calendar-today-bg: transparent;
-    --pt-month-calendar-today-fg: var(--pt-calendar-widget-text-color);
+    --pt-month-calendar-today-fg: var(--_pt-calendar-widget-text-color);
     --pt-month-calendar-outside-opacity: 1;
     --pt-month-calendar-font-size: #{typography.rem(14px)};
     --pt-month-calendar-weekday-font-size: #{typography.rem(14px)};
     --pt-month-calendar-gap: 0;
     --pt-month-calendar-lane-gap: 0;
     --pt-month-calendar-radius: #{geometry.$rd-4};
-    --pt-month-calendar-fg: var(--pt-calendar-widget-text-color);
-    --pt-month-calendar-muted-fg: var(--pt-calendar-widget-text-color);
-    --pt-month-calendar-focus-ring-color: var(--pt-calendar-widget-focus-color);
+    --pt-month-calendar-fg: var(--_pt-calendar-widget-text-color);
+    --pt-month-calendar-muted-fg: var(--_pt-calendar-widget-text-color);
+    --pt-month-calendar-focus-ring-color: var(--_pt-calendar-widget-focus-color);
     --pt-month-calendar-focus-ring-offset: -2px;
   }
 
@@ -36,7 +37,7 @@
     margin-bottom: spacing.$sp-4;
     padding: 0 spacing.$sp-8;
     border-radius: geometry.$rd-4;
-    background: var(--pt-calendar-widget-toolbar-bg);
+    background: var(--_pt-calendar-widget-toolbar-bg);
   }
 
   &__title {
@@ -57,7 +58,7 @@
     cursor: pointer;
 
     &:hover {
-      background: var(--pt-calendar-widget-hover-bg);
+      background: var(--_pt-calendar-widget-hover-bg);
     }
   }
 
@@ -75,11 +76,11 @@
     place-items: center;
     box-sizing: border-box;
     min-height: typography.rem(40px);
-    border-bottom: 1px solid var(--pt-calendar-widget-day-border-color);
+    border-bottom: 1px solid var(--_pt-calendar-widget-day-border-color);
     cursor: pointer;
 
     &:hover {
-      background: var(--pt-calendar-widget-day-hover-bg);
+      background: var(--_pt-calendar-widget-day-hover-bg);
     }
 
     > * {
@@ -96,7 +97,7 @@
   }
 
   &__day_today &__num {
-    color: var(--pt-calendar-widget-today-text-color);
+    color: var(--_pt-calendar-widget-today-text-color);
   }
 
   &__hex {
@@ -106,20 +107,20 @@
   }
 
   &__hex_today polygon {
-    fill: var(--pt-calendar-widget-today-color);
-    stroke: var(--pt-calendar-widget-today-color);
+    fill: var(--_pt-calendar-widget-today-color);
+    stroke: var(--_pt-calendar-widget-today-color);
     stroke-width: 3;
   }
 
   &__hex_vacation polygon {
-    fill: var(--pt-calendar-widget-vacation-color);
-    stroke: var(--pt-calendar-widget-vacation-color);
+    fill: var(--_pt-calendar-widget-vacation-color);
+    stroke: var(--_pt-calendar-widget-vacation-color);
     stroke-width: 3;
   }
 
   &__hex_planned polygon {
     fill: none;
-    stroke: var(--pt-calendar-widget-planned-color);
+    stroke: var(--_pt-calendar-widget-planned-color);
     stroke-width: 1.2;
   }
 
@@ -135,24 +136,24 @@
     box-sizing: content-box;
     width: spacing.$sp-4;
     height: spacing.$sp-4;
-    border: 1px solid var(--pt-calendar-widget-surface-color);
+    border: 1px solid var(--_pt-calendar-widget-surface-color);
     border-radius: 50%;
-    background: var(--pt-calendar-widget-event-color);
+    background: var(--_pt-calendar-widget-event-color);
 
     & + & {
       margin-inline-start: -1px;
     }
 
     &[data-kind='event'] {
-      background: var(--pt-calendar-widget-event-color);
+      background: var(--_pt-calendar-widget-event-color);
     }
 
     &[data-kind='learning'] {
-      background: var(--pt-calendar-widget-learning-color);
+      background: var(--_pt-calendar-widget-learning-color);
     }
 
     &[data-kind='holiday'] {
-      background: var(--pt-calendar-widget-holiday-color);
+      background: var(--_pt-calendar-widget-holiday-color);
     }
   }
 }

@@ -12,7 +12,7 @@
 .pt-calendar-widget-events {
   &__tabs-wrap {
     position: relative;
-    border-bottom: 1px solid var(--pt-calendar-widget-border-color);
+    border-bottom: 1px solid var(--_pt-calendar-widget-border-color);
   }
 
   &__tabs {
@@ -33,15 +33,15 @@
     border: 0;
     border-bottom: 1px solid transparent;
     background: transparent;
-    color: var(--pt-calendar-widget-muted-color);
+    color: var(--_pt-calendar-widget-muted-color);
     font-family: inherit;
     white-space: nowrap;
     cursor: pointer;
   }
 
   &__tab_active {
-    border-bottom-color: var(--pt-calendar-widget-accent-color);
-    color: var(--pt-calendar-widget-accent-color);
+    border-bottom-color: var(--_pt-calendar-widget-accent-color);
+    color: var(--_pt-calendar-widget-accent-color);
   }
 
   &__tabs-next {
@@ -57,9 +57,9 @@
     background: linear-gradient(
       to right,
       transparent,
-      var(--pt-calendar-widget-surface-color) 40%
+      var(--_pt-calendar-widget-surface-color) 40%
     );
-    color: var(--pt-calendar-widget-muted-color);
+    color: var(--_pt-calendar-widget-muted-color);
     cursor: pointer;
   }
 
@@ -97,7 +97,7 @@
     width: typography.rem(50px);
     height: typography.rem(50px);
     border-radius: geometry.$rd-8;
-    background: var(--pt-calendar-widget-badge-bg);
+    background: var(--_pt-calendar-widget-badge-bg);
   }
 
   &__badge-month {
@@ -126,11 +126,11 @@
 
   &__row-sub {
     @include typography.font-medium-12;
-    color: var(--pt-calendar-widget-muted-color);
+    color: var(--_pt-calendar-widget-muted-color);
   }
 
   &__empty {
     @include typography.font-regular-14;
-    color: var(--pt-calendar-widget-muted-color);
+    color: var(--_pt-calendar-widget-muted-color);
   }
 }
