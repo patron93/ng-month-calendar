@@ -3,7 +3,7 @@
  */
 
 export * from './lib/clock';
-export * from './lib/component/month-calendar.component';
-export * from './lib/templates/template-directives';
+export * from './lib/component';
+export * from './lib/directives';
 export * from './lib/engine';
 export * from './lib/i18n';

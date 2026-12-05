@@ -25,6 +25,7 @@ Use `npx ng` (workspace CLI 22.3), never a global `ng`.
 - Feature specs: [docs/README.md](docs/README.md)
 - Tech stack: [docs/architecture/01-tech-stack.md](docs/architecture/01-tech-stack.md)
 - Module map: [docs/architecture/02-modules.md](docs/architecture/02-modules.md)
+- Code style: [docs/architecture/03-code-style.md](docs/architecture/03-code-style.md)
 
 ## Delivery
 

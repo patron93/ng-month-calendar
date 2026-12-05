@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { computed, signal } from '@angular/core';
-import { CALENDAR_I18N, CalendarI18n, mergeI18n, provideCalendarI18n } from './calendar-i18n';
-import { CALENDAR_I18N_EN } from './en';
-import { CALENDAR_I18N_PL } from './pl';
-import { CALENDAR_I18N_RU } from './ru';
+
+import { CALENDAR_I18N_EN, CALENDAR_I18N_PL, CALENDAR_I18N_RU } from './calendar-i18n.constants';
+import type { CalendarI18n } from './calendar-i18n.models';
+import { mergeI18n } from './calendar-i18n.helpers';
+import { CALENDAR_I18N, provideCalendarI18n } from './calendar-i18n.providers';
 
 describe('mergeI18n', () => {
   it('returns the English dictionary when no layers are given', () => {
@@ -12,14 +13,20 @@ describe('mergeI18n', () => {
   });
 
   it('merges en → provider → input, later layers win key by key', () => {
-    const merged = mergeI18n({ today: 'Provider today', loading: 'Provider loading' }, { today: 'Input today' });
+    const merged = mergeI18n(
+      { today: 'Provider today', loading: 'Provider loading' },
+      { today: 'Input today' },
+    );
     expect(merged.today).toBe('Input today');
     expect(merged.loading).toBe('Provider loading');
     expect(merged.previousMonth).toBe('Previous month');
   });
 
   it('keeps earlier values for keys a partial input does not set', () => {
-    const merged = mergeI18n({ loading: 'Provider loading' }, { more: (count) => `${count} others` });
+    const merged = mergeI18n(
+      { loading: 'Provider loading' },
+      { more: (count) => `${count} others` },
+    );
     expect(merged.more(4)).toBe('4 others');
     expect(merged.loading).toBe('Provider loading');
     expect(merged.today).toBe('Today');
@@ -74,8 +81,11 @@ describe('built-in dictionaries', () => {
   });
 
   it('en: eventLabel for all-day and timed events', () => {
-    expect(CALENDAR_I18N_EN.eventLabel({ title: 'Launch', allDay: true })).toBe('Launch, all day');
-    expect(CALENDAR_I18N_EN.eventLabel({ title: 'Launch', timeLabel: '9:30', allDay: false })).toBe('9:30 Launch');
+    const title = 'Launch';
+    expect(CALENDAR_I18N_EN.eventLabel({ title, isAllDay: true })).toBe('Launch, all day');
+    expect(CALENDAR_I18N_EN.eventLabel({ title, timeLabel: '9:30', isAllDay: false })).toBe(
+      '9:30 Launch',
+    );
     expect(CALENDAR_I18N_EN.more(3)).toBe('+3 more');
   });
 
@@ -86,8 +96,13 @@ describe('built-in dictionaries', () => {
   });
 
   it('ru: eventLabel and more', () => {
-    expect(CALENDAR_I18N_RU.eventLabel({ title: 'Встреча', allDay: true })).toBe('Встреча, весь день');
-    expect(CALENDAR_I18N_RU.eventLabel({ title: 'Встреча', timeLabel: '9:30', allDay: false })).toBe('9:30 Встреча');
+    const title = 'Встреча';
+    expect(CALENDAR_I18N_RU.eventLabel({ title, isAllDay: true })).toBe(
+      `${title}, весь день`,
+    );
+    expect(CALENDAR_I18N_RU.eventLabel({ title, timeLabel: '9:30', isAllDay: false })).toBe(
+      '9:30 Встреча',
+    );
     expect(CALENDAR_I18N_RU.more(2)).toBe('+2 ещё');
   });
 
@@ -98,8 +113,13 @@ describe('built-in dictionaries', () => {
   });
 
   it('pl: eventLabel and more', () => {
-    expect(CALENDAR_I18N_PL.eventLabel({ title: 'Spotkanie', allDay: true })).toBe('Spotkanie, cały dzień');
-    expect(CALENDAR_I18N_PL.eventLabel({ title: 'Spotkanie', timeLabel: '9:30', allDay: false })).toBe('9:30 Spotkanie');
+    const title = 'Spotkanie';
+    expect(CALENDAR_I18N_PL.eventLabel({ title, isAllDay: true })).toBe(
+      `${title}, cały dzień`,
+    );
+    expect(CALENDAR_I18N_PL.eventLabel({ title, timeLabel: '9:30', isAllDay: false })).toBe(
+      '9:30 Spotkanie',
+    );
     expect(CALENDAR_I18N_PL.more(2)).toBe('+2 więcej');
   });
 });

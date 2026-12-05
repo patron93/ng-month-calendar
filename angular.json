@@ -10,7 +10,7 @@
       "projectType": "library",
       "root": "projects/month-calendar",
       "sourceRoot": "projects/month-calendar",
-      "prefix": "cal",
+      "prefix": "pt",
       "architect": {
         "build": {
           "builder": "@angular/build:library",
@@ -82,7 +82,7 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "8kB",
+                  "maximumWarning": "12kB",
                   "maximumError": "16kB"
                 }
               ],

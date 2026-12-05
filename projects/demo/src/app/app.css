@@ -110,27 +110,27 @@ h1 {
   color: #ffffff;
 }
 
-/* Brand token class: only --cal-* overrides. */
+/* Brand token class: only --pt-month-calendar-* overrides. */
 .brand-calendar {
-  --cal-border-color: #d6d3d1;
-  --cal-today-bg: #fef3c7;
-  --cal-event-radius: 2px;
+  --pt-month-calendar-border-color: #d6d3d1;
+  --pt-month-calendar-today-bg: #fef3c7;
+  --pt-month-calendar-event-radius: 2px;
 }
 
-/* Brand dark theme: only --cal-* overrides, applied to the wrapper. */
+/* Brand dark theme: only --pt-month-calendar-* overrides, applied to the wrapper. */
 .brand-dark {
-  --cal-bg: #18181b;
-  --cal-fg: #e4e4e7;
-  --cal-muted-fg: #a1a1aa;
-  --cal-border-color: #3f3f46;
-  --cal-weekend-bg: #1f1f23;
-  --cal-today-bg: #1e3a8a;
-  --cal-today-fg: #dbeafe;
-  --cal-button-bg: #27272a;
-  --cal-button-fg: #e4e4e7;
-  --cal-button-border-color: #3f3f46;
-  --cal-button-hover-bg: #3f3f46;
-  --cal-more-fg: #93c5fd;
-  --cal-focus-ring-color: #93c5fd;
-  --cal-loading-bg: rgb(24 24 27 / 0.7);
+  --pt-month-calendar-bg: #18181b;
+  --pt-month-calendar-fg: #e4e4e7;
+  --pt-month-calendar-muted-fg: #a1a1aa;
+  --pt-month-calendar-border-color: #3f3f46;
+  --pt-month-calendar-weekend-bg: #1f1f23;
+  --pt-month-calendar-today-bg: #1e3a8a;
+  --pt-month-calendar-today-fg: #dbeafe;
+  --pt-month-calendar-button-bg: #27272a;
+  --pt-month-calendar-button-fg: #e4e4e7;
+  --pt-month-calendar-button-border-color: #3f3f46;
+  --pt-month-calendar-button-hover-bg: #3f3f46;
+  --pt-month-calendar-more-fg: #93c5fd;
+  --pt-month-calendar-focus-ring-color: #93c5fd;
+  --pt-month-calendar-loading-bg: rgb(24 24 27 / 0.7);
 }

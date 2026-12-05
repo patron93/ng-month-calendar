@@ -36,15 +36,15 @@ function stripComments(css: string): string {
   return css.replace(/\/\*[\s\S]*?\*\//g, '');
 }
 
-// Comments removed; inside `:host {}` only the `--_cal-*` default declarations are removed (they are the literal source).
+// Comments removed; inside `:host {}` only the `--_pt-month-calendar-*` default declarations are removed (they are the literal source).
 function checkable(css: string): string {
   return stripComments(css).replace(
     /:host\s*\{([^}]*)\}/g,
-    (_rule, body: string) => `:host {${body.replace(/--_cal-[\w-]+\s*:[^;]*;?/g, '')}}`,
+    (_rule, body: string) => `:host {${body.replace(/--_pt-month-calendar-[\w-]+\s*:[^;]*;?/g, '')}}`,
   );
 }
 
-/** Returns one message per literal visual value, non-token var(), or unused `--_cal-*` default. Empty when clean. */
+/** Returns one message per literal visual value, non-token var(), or unused `--_pt-month-calendar-*` default. Empty when clean. */
 export function checkStyles(css: string): string[] {
   const source = stripComments(css);
   const text = checkable(css);
@@ -65,7 +65,7 @@ export function checkStyles(css: string): string[] {
     }
   }
 
-  // Identifiers are matched first so that digits inside names (h1, cal-x-2) are never read as numbers.
+  // Identifiers are matched first so that digits inside names (h1, token-x-2) are never read as numbers.
   for (const m of text.matchAll(/([A-Za-z_][\w-]*)|(-?(?:\d+\.?\d*|\.\d+))([A-Za-z%]*)/g)) {
     const unit = m[3];
     if (m[2] !== undefined && unit && unit !== '%' && unit !== 'fr') {
@@ -81,17 +81,17 @@ export function checkStyles(css: string): string[] {
   }
 
   for (const m of text.matchAll(/var\(\s*([^,)\s]*)/g)) {
-    if (!/^--_?cal-[\w-]+$/.test(m[1])) {
-      problems.push(`var(${m[1]}) is not --cal-* or --_cal-*`);
+    if (!/^--_?pt-month-calendar-[\w-]+$/.test(m[1])) {
+      problems.push(`var(${m[1]}) is not --pt-month-calendar-* or --_pt-month-calendar-*`);
     }
   }
 
   const hostBodies = [...source.matchAll(/:host\s*\{([^}]*)\}/g)].map((m) => m[1]).join('\n');
-  for (const m of hostBodies.matchAll(/--_cal-([\w-]+)\s*:/g)) {
+  for (const m of hostBodies.matchAll(/--_pt-month-calendar-([\w-]+)\s*:/g)) {
     const name = m[1];
-    const use = new RegExp(`var\\(\\s*--cal-${name}\\s*,\\s*var\\(\\s*--_cal-${name}\\s*\\)\\s*\\)`);
+    const use = new RegExp(`var\\(\\s*--pt-month-calendar-${name}\\s*,\\s*var\\(\\s*--_pt-month-calendar-${name}\\s*\\)\\s*\\)`);
     if (!use.test(text)) {
-      problems.push(`--_cal-${name} has no var(--cal-${name}, var(--_cal-${name})) use`);
+      problems.push(`--_pt-month-calendar-${name} has no var(--pt-month-calendar-${name}, var(--_pt-month-calendar-${name})) use`);
     }
   }
 
@@ -140,21 +140,27 @@ describe('month-calendar stylesheet guard (AC 15)', () => {
     expect(problems.join('\n')).toMatch(/opacity must be a var\(\)/);
   });
 
-  it('rejects var() that is not --cal-* or --_cal-*', () => {
-    expect(checkStyles('.a { color: var(--app-fg); }')).toEqual(['var(--app-fg) is not --cal-* or --_cal-*']);
+  it('rejects var() that is not --pt-month-calendar-* or --_pt-month-calendar-*', () => {
+    expect(checkStyles('.a { color: var(--app-fg); }')).toEqual(['var(--app-fg) is not --pt-month-calendar-* or --_pt-month-calendar-*']);
   });
 
-  it('rejects a --_cal-* default that no var(--cal-x, var(--_cal-x)) uses', () => {
-    expect(checkStyles(':host { --_cal-orphan: var(--cal-a, var(--_cal-a)); }')).toEqual([
-      '--_cal-orphan has no var(--cal-orphan, var(--_cal-orphan)) use',
+  it('rejects a --_pt-month-calendar-* default that no var(--pt-month-calendar-x, var(--_pt-month-calendar-x)) uses', () => {
+    expect(checkStyles(':host { --_pt-month-calendar-orphan: var(--pt-month-calendar-a, var(--_pt-month-calendar-a)); }')).toEqual([
+      '--_pt-month-calendar-orphan has no var(--pt-month-calendar-orphan, var(--_pt-month-calendar-orphan)) use',
     ]);
   });
 
-  it('exempts only --_cal-* declarations inside :host, and ignores comments', () => {
-    expect(checkStyles(':host { --_cal-a: #fff; color: #000; } .x { color: var(--cal-a, var(--_cal-a)); }')).toEqual([
+  it('exempts only --_pt-month-calendar-* declarations inside :host, and ignores comments', () => {
+    expect(checkStyles(':host { --_pt-month-calendar-a: #fff; color: #000; } .x { color: var(--pt-month-calendar-a, var(--_pt-month-calendar-a)); }')).toEqual([
       'hex color #000',
     ]);
-    expect(checkStyles('/* color: #fff; padding: 4px */ .a { color: var(--cal-a, inherit); }')).toEqual([]);
+    expect(checkStyles('/* color: #fff; padding: 4px */ .a { color: var(--pt-month-calendar-a, inherit); }')).toEqual([]);
+  });
+
+  it('reads declarations that span several lines', () => {
+    expect(checkStyles('.a {\n  color:\n    var(--app-fg);\n}')).toEqual([
+      'var(--app-fg) is not --pt-month-calendar-* or --_pt-month-calendar-*',
+    ]);
   });
 });
 
@@ -167,7 +173,7 @@ describe('month-calendar RTL guard', () => {
     ['margin-left: 1px', '.a { margin-left: 1px; }'],
     ['padding-right: 0', '.a { padding-right: 0; }'],
     ['border-right-width', '.a { border-right-width: 1px; }'],
-    ['border-left', '.a { border-left: 1px solid var(--cal-x, var(--_cal-x)); }'],
+    ['border-left', '.a { border-left: 1px solid var(--pt-month-calendar-x, var(--_pt-month-calendar-x)); }'],
     ['text-align: right', '.a { text-align: right; }'],
     ['float: left', '.a { float: left; }'],
     ['left', '.a { left: 0; }'],
@@ -179,11 +185,15 @@ describe('month-calendar RTL guard', () => {
   it('accepts logical equivalents', () => {
     expect(checkRtl('.a { margin-inline-start: 1px; text-align: start; float: inline-start; inset-inline-end: 0; }')).toEqual([]);
   });
+
+  it('rejects physical properties split across lines', () => {
+    expect(checkRtl('.a {\n  margin-left:\n    1px;\n}')).toHaveLength(1);
+  });
 });
 
 describe('month-calendar token documentation guard', () => {
-  it('documents every --cal-* token used in the stylesheet in the README', () => {
-    const tokens = new Set(stripComments(stylesheet).match(/--cal-[\w-]+/g) ?? []);
+  it('documents every --pt-month-calendar-* token used in the stylesheet in the README', () => {
+    const tokens = new Set(stripComments(stylesheet).match(/--pt-month-calendar-[\w-]+/g) ?? []);
     const missing = [...tokens].filter((token) => !new RegExp(`${token}(?![\\w-])`).test(readme));
     expect(missing).toEqual([]);
   });

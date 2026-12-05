@@ -1,6 +1,6 @@
-<cal-month-calendar
+<pt-month-calendar
   class="pt-calendar-widget-datepicker__calendar"
-  weeks="fixed"
+  [weeks]="WeeksMode.Fixed"
   [(viewDate)]="viewDate"
   [events]="events()"
   [locale]="locale()"
@@ -9,7 +9,7 @@
   (dayClick)="handleDayClick($event)"
 >
   <ng-template
-    calToolbar
+    ptToolbar
     let-info
     let-prev="prev"
     let-next="next"
@@ -69,7 +69,7 @@
   </ng-template>
 
   <ng-template
-    calWeekdayHeader
+    ptWeekdayHeader
     let-weekday
   >
     <span class="pt-calendar-widget-datepicker__weekday">
@@ -78,10 +78,10 @@
   </ng-template>
 
   <ng-template
-    calDay
+    ptDay
     let-day
     let-layout="layout"
-    [calDayOf]="events()"
+    [ptDayOf]="events()"
   >
     @let info = dayInfo(layout);
     @let mark = dayMark(day.isToday, info);
@@ -123,4 +123,4 @@
       }
     </div>
   </ng-template>
-</cal-month-calendar>
+</pt-month-calendar>

@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 
 import {
-  CalDayDirective,
   CalendarDayClick,
-  CalToolbarDirective,
-  CalWeekdayHeaderDirective,
   DayLayout,
   MonthCalendarComponent,
+  PtDayDirective,
+  PtToolbarDirective,
+  PtWeekdayHeaderDirective,
   VisibleRange,
+  WeeksMode,
 } from 'ng-month-calendar';
 
 import { dayInfoOf } from '../../calendar-widget.helpers';
@@ -27,9 +28,9 @@ import { CalendarWidgetDayMark } from './calendar-widget-datepicker.models';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MonthCalendarComponent,
-    CalToolbarDirective,
-    CalWeekdayHeaderDirective,
-    CalDayDirective,
+    PtToolbarDirective,
+    PtWeekdayHeaderDirective,
+    PtDayDirective,
   ],
 })
 export class CalendarWidgetDatepickerComponent {
@@ -41,6 +42,7 @@ export class CalendarWidgetDatepickerComponent {
   rangeChange = output<VisibleRange>();
 
   protected readonly firstDayOfWeek = FIRST_DAY_OF_WEEK;
+  protected readonly WeeksMode = WeeksMode;
   protected readonly dayMarks = CalendarWidgetDayMark;
 
   protected dayInfo(layout: DayLayout<CalendarWidgetPayload>): CalendarWidgetDayInfo {
