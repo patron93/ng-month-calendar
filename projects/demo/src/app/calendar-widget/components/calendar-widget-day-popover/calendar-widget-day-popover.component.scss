@@ -1,0 +1,102 @@
+@use '@hglobal/common/styles/utilities/geometry';
+@use '@hglobal/common/styles/utilities/spacing';
+@use '@hglobal/common/styles/utilities/typography';
+
+:host {
+  display: contents;
+}
+
+.pt-calendar-widget-day-popover {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  width: typography.rem(260px);
+  margin: 0;
+  padding: spacing.$sp-12 spacing.$sp-16;
+  border: 0;
+  border-radius: geometry.$rd-16;
+  background: var(--pt-calendar-widget-surface-color);
+  box-shadow: 0 8px 24px rgb(16 24 40 / 0.2);
+  color: var(--pt-calendar-widget-text-color);
+  overflow: visible;
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: spacing.$sp-8;
+    margin-bottom: spacing.$sp-8;
+  }
+
+  &__date {
+    @include typography.font-bold-14;
+  }
+
+  &__close {
+    padding: 0 spacing.$sp-4;
+    border: 0;
+    background: transparent;
+    color: var(--pt-calendar-widget-muted-color);
+    font-size: typography.rem(20px);
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: spacing.$sp-8;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    @include typography.font-regular-14;
+    display: flex;
+    align-items: flex-start;
+    gap: spacing.$sp-8;
+  }
+
+  &__dot {
+    display: inline-block;
+    flex: none;
+    width: spacing.$sp-4;
+    height: spacing.$sp-4;
+    margin-top: spacing.$sp-4;
+    border-radius: 50%;
+    background: var(--pt-calendar-widget-event-color);
+
+    &[data-kind='event'] {
+      background: var(--pt-calendar-widget-event-color);
+    }
+
+    &[data-kind='learning'] {
+      background: var(--pt-calendar-widget-learning-color);
+    }
+
+    &[data-kind='holiday'] {
+      background: var(--pt-calendar-widget-holiday-color);
+    }
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__title {
+    @include typography.font-bold-14;
+  }
+
+  &__sub,
+  &__empty {
+    @include typography.font-regular-12;
+    color: var(--pt-calendar-widget-muted-color);
+  }
+
+  &__status {
+    @include typography.font-bold-14;
+    color: var(--pt-calendar-widget-muted-color);
+  }
+}

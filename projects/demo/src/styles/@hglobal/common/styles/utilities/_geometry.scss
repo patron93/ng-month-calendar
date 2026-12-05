@@ -1,0 +1,8 @@
+// Demo-only shim: mirrors the module names and members of `@hglobal/common` used by the widget,
+// so component SCSS can move to the target project unchanged.
+@use 'typography';
+
+$rd-0: 0;
+$rd-4: typography.rem(4px);
+$rd-8: typography.rem(8px);
+$rd-16: typography.rem(16px);

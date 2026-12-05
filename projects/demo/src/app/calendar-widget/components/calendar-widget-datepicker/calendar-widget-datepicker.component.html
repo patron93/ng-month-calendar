@@ -1,0 +1,126 @@
+<cal-month-calendar
+  class="pt-calendar-widget-datepicker__calendar"
+  weeks="fixed"
+  [(viewDate)]="viewDate"
+  [events]="events()"
+  [locale]="locale()"
+  [firstDayOfWeek]="firstDayOfWeek"
+  (rangeChange)="rangeChange.emit($event)"
+  (dayClick)="handleDayClick($event)"
+>
+  <ng-template
+    calToolbar
+    let-info
+    let-prev="prev"
+    let-next="next"
+    let-i18n="i18n"
+  >
+    <div class="pt-calendar-widget-datepicker__toolbar">
+      <button
+        type="button"
+        class="pt-calendar-widget-datepicker__nav"
+        [attr.aria-label]="i18n.previousMonth"
+        (click)="prev()"
+      >
+        <svg
+          viewBox="0 0 16 16"
+          width="16"
+          height="16"
+          aria-hidden="true"
+        >
+          <path
+            d="M10 3L5 8l5 5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+
+      <span class="pt-calendar-widget-datepicker__title">
+        {{ info.title }}
+      </span>
+
+      <button
+        type="button"
+        class="pt-calendar-widget-datepicker__nav"
+        [attr.aria-label]="i18n.nextMonth"
+        (click)="next()"
+      >
+        <svg
+          viewBox="0 0 16 16"
+          width="16"
+          height="16"
+          aria-hidden="true"
+        >
+          <path
+            d="M6 3l5 5-5 5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+    </div>
+  </ng-template>
+
+  <ng-template
+    calWeekdayHeader
+    let-weekday
+  >
+    <span class="pt-calendar-widget-datepicker__weekday">
+      {{ weekdayLabel(weekday.short) }}
+    </span>
+  </ng-template>
+
+  <ng-template
+    calDay
+    let-day
+    let-layout="layout"
+    [calDayOf]="events()"
+  >
+    @let info = dayInfo(layout);
+    @let mark = dayMark(day.isToday, info);
+
+    <div
+      class="pt-calendar-widget-datepicker__day"
+      [class.pt-calendar-widget-datepicker__day_outside]="day.isOutside"
+      [class.pt-calendar-widget-datepicker__day_today]="day.isToday"
+    >
+      @if (mark) {
+        <svg
+          class="pt-calendar-widget-datepicker__hex"
+          viewBox="0 0 28 30"
+          aria-hidden="true"
+          [class.pt-calendar-widget-datepicker__hex_today]="mark === dayMarks.Today"
+          [class.pt-calendar-widget-datepicker__hex_vacation]="mark === dayMarks.Vacation"
+          [class.pt-calendar-widget-datepicker__hex_planned]="mark === dayMarks.Planned"
+        >
+          <polygon points="14,2 26,9 26,21 14,28 2,21 2,9" />
+        </svg>
+      }
+
+      <span class="pt-calendar-widget-datepicker__num">
+        {{ day.day }}
+      </span>
+
+      @if (info.dots.length) {
+        <span
+          class="pt-calendar-widget-datepicker__dots"
+          aria-hidden="true"
+        >
+          @for (kind of info.dots; track kind) {
+            <span
+              class="pt-calendar-widget-datepicker__dot"
+              [attr.data-kind]="kind"
+            ></span>
+          }
+        </span>
+      }
+    </div>
+  </ng-template>
+</cal-month-calendar>

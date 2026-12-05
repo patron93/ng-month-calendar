@@ -1,0 +1,136 @@
+@use '@hglobal/common/styles/utilities/geometry';
+@use '@hglobal/common/styles/utilities/spacing';
+@use '@hglobal/common/styles/utilities/typography';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: spacing.$sp-12;
+  min-width: 0;
+}
+
+.pt-calendar-widget-events {
+  &__tabs-wrap {
+    position: relative;
+    border-bottom: 1px solid var(--pt-calendar-widget-border-color);
+  }
+
+  &__tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__tab {
+    @include typography.font-bold-14;
+    flex: none;
+    margin-bottom: -1px;
+    padding: 0 spacing.$sp-8 spacing.$sp-8;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: transparent;
+    color: var(--pt-calendar-widget-muted-color);
+    font-family: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  &__tab_active {
+    border-bottom-color: var(--pt-calendar-widget-accent-color);
+    color: var(--pt-calendar-widget-accent-color);
+  }
+
+  &__tabs-next {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: spacing.$sp-32;
+    height: calc(100% - #{spacing.$sp-8});
+    padding: 0 0 0 spacing.$sp-8;
+    border: 0;
+    background: linear-gradient(
+      to right,
+      transparent,
+      var(--pt-calendar-widget-surface-color) 40%
+    );
+    color: var(--pt-calendar-widget-muted-color);
+    cursor: pointer;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: spacing.$sp-12;
+    max-height: typography.rem(300px);
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: spacing.$sp-16;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  &__badge {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: typography.rem(50px);
+    height: typography.rem(50px);
+    border-radius: geometry.$rd-8;
+    background: var(--pt-calendar-widget-badge-bg);
+  }
+
+  &__badge-month {
+    font-size: typography.rem(10px);
+    font-weight: 600;
+  }
+
+  &__badge-day {
+    font-size: typography.rem(18px);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  &__row-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__row-title {
+    @include typography.font-bold-14;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__row-sub {
+    @include typography.font-medium-12;
+    color: var(--pt-calendar-widget-muted-color);
+  }
+
+  &__empty {
+    @include typography.font-regular-14;
+    color: var(--pt-calendar-widget-muted-color);
+  }
+}

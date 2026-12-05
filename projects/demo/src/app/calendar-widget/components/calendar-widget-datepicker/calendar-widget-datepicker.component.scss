@@ -1,0 +1,158 @@
+@use '@hglobal/common/styles/utilities/geometry';
+@use '@hglobal/common/styles/utilities/spacing';
+@use '@hglobal/common/styles/utilities/typography';
+
+:host {
+  display: block;
+}
+
+.pt-calendar-widget-datepicker {
+  &__calendar {
+    --cal-cell-min-height: #{typography.rem(40px)};
+    --cal-padding: 0;
+    --cal-border-width: 0;
+    --cal-weekend-bg: transparent;
+    --cal-today-bg: transparent;
+    --cal-today-fg: var(--pt-calendar-widget-text-color);
+    --cal-outside-opacity: 1;
+    --cal-font-size: #{typography.rem(14px)};
+    --cal-weekday-font-size: #{typography.rem(14px)};
+    --cal-gap: 0;
+    --cal-lane-gap: 0;
+    --cal-radius: #{geometry.$rd-4};
+    --cal-fg: var(--pt-calendar-widget-text-color);
+    --cal-muted-fg: var(--pt-calendar-widget-text-color);
+    --cal-focus-ring-color: var(--pt-calendar-widget-focus-color);
+    --cal-focus-ring-offset: -2px;
+  }
+
+  &__toolbar {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    height: typography.rem(32px);
+    margin-bottom: spacing.$sp-4;
+    padding: 0 spacing.$sp-8;
+    border-radius: geometry.$rd-4;
+    background: var(--pt-calendar-widget-toolbar-bg);
+  }
+
+  &__title {
+    @include typography.font-bold-12;
+    text-align: center;
+  }
+
+  &__nav {
+    display: grid;
+    place-items: center;
+    width: typography.rem(24px);
+    height: typography.rem(24px);
+    padding: 0;
+    border: 0;
+    border-radius: geometry.$rd-4;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--pt-calendar-widget-hover-bg);
+    }
+  }
+
+  &__weekday {
+    @include typography.font-medium-14;
+    display: block;
+    padding: spacing.$sp-4;
+  }
+
+  &__day {
+    @include typography.font-medium-14;
+    position: relative;
+    display: grid;
+    flex: 1;
+    place-items: center;
+    box-sizing: border-box;
+    min-height: typography.rem(40px);
+    border-bottom: 1px solid var(--pt-calendar-widget-day-border-color);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--pt-calendar-widget-day-hover-bg);
+    }
+
+    > * {
+      grid-area: 1 / 1;
+    }
+  }
+
+  &__day_outside {
+    opacity: 0.4;
+  }
+
+  &__num {
+    position: relative;
+  }
+
+  &__day_today &__num {
+    color: var(--pt-calendar-widget-today-text-color);
+  }
+
+  &__hex {
+    width: typography.rem(28px);
+    height: typography.rem(30px);
+    stroke-linejoin: round;
+  }
+
+  &__hex_today polygon {
+    fill: var(--pt-calendar-widget-today-color);
+    stroke: var(--pt-calendar-widget-today-color);
+    stroke-width: 3;
+  }
+
+  &__hex_vacation polygon {
+    fill: var(--pt-calendar-widget-vacation-color);
+    stroke: var(--pt-calendar-widget-vacation-color);
+    stroke-width: 3;
+  }
+
+  &__hex_planned polygon {
+    fill: none;
+    stroke: var(--pt-calendar-widget-planned-color);
+    stroke-width: 1.2;
+  }
+
+  &__dots {
+    display: flex;
+    align-self: end;
+    gap: 0;
+    margin-bottom: 1px;
+  }
+
+  &__dot {
+    display: inline-block;
+    box-sizing: content-box;
+    width: spacing.$sp-4;
+    height: spacing.$sp-4;
+    border: 1px solid var(--pt-calendar-widget-surface-color);
+    border-radius: 50%;
+    background: var(--pt-calendar-widget-event-color);
+
+    & + & {
+      margin-inline-start: -1px;
+    }
+
+    &[data-kind='event'] {
+      background: var(--pt-calendar-widget-event-color);
+    }
+
+    &[data-kind='learning'] {
+      background: var(--pt-calendar-widget-learning-color);
+    }
+
+    &[data-kind='holiday'] {
+      background: var(--pt-calendar-widget-holiday-color);
+    }
+  }
+}
