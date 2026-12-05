@@ -63,14 +63,13 @@ import {
   DIR_ATTRIBUTE,
   DIR_SELECTOR,
   FIRST_DAY_OF_MONTH,
-  MONTH_KEY_LENGTH,
   NEXT_MONTH_DELTA,
   PREVIOUS_MONTH_DELTA,
   RANGE_KEY_SEPARATOR,
   RTL_DIRECTION,
   WARNING_PREFIX,
 } from './month-calendar.constants';
-import { toClassList } from './month-calendar.helpers';
+import { isSameMonth, toClassList } from './month-calendar.helpers';
 import type {
   CalendarClassValue,
   CalendarDayClick,
@@ -174,8 +173,7 @@ export class MonthCalendarComponent<T = unknown> {
     source: this.#shownMonthStart,
     computation: (monthStart) => {
       const today = todayDate(this.#clock(), this.#timeZoneResolved());
-      const todayMonth = today.slice(0, MONTH_KEY_LENGTH);
-      return todayMonth === monthStart.slice(0, MONTH_KEY_LENGTH) ? today : monthStart;
+      return isSameMonth(today, monthStart) ? today : monthStart;
     },
   });
 
@@ -338,8 +336,7 @@ export class MonthCalendarComponent<T = unknown> {
 
   /** Moves the roving focus; switches the shown month first when the target lies outside it. */
   #moveFocus(target: DateKey): void {
-    const targetMonth = target.slice(0, MONTH_KEY_LENGTH);
-    if (targetMonth !== this.#shownMonthStart().slice(0, MONTH_KEY_LENGTH)) {
+    if (!isSameMonth(target, this.#shownMonthStart())) {
       this.viewDate.set(startOfDayInstant(target, this.#timeZoneResolved()));
     }
     this.focusedDate.set(target);

@@ -16,12 +16,14 @@ import {
   PtEventDirective,
   PtMoreDirective,
   PtToolbarDirective,
+  resolveTimeZone,
+  todayDate,
   VisibleRange,
   WeeksMode,
 } from 'ng-month-calendar';
 import { calendarDictionary } from './app.config';
 import { CalendarWidgetComponent } from './calendar-widget';
-import { hash, localKey, seededRandom } from './demo-utils';
+import { hash, seededRandom } from './demo-utils';
 
 type Language = 'en' | 'ru' | 'pl';
 type Kind = 'meeting' | 'release' | 'offsite';
@@ -122,7 +124,7 @@ function edgeEvents(today: string): DemoEvent[] {
 })
 export class App {
   private readonly clock = inject(CALENDAR_CLOCK);
-  private readonly today = localKey(this.clock());
+  private readonly today = todayDate(this.clock(), resolveTimeZone());
 
   protected readonly DayOfWeek = DayOfWeek;
   protected readonly EventPosition = EventPosition;

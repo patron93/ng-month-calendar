@@ -1,6 +1,14 @@
-import { addDays } from 'ng-month-calendar';
+import {
+  addDays,
+  addMonthsClamped,
+  dayOfWeek,
+  DayOfWeek,
+  daysInMonth,
+  toDateKey,
+} from 'ng-month-calendar';
 
 import { hash, seededRandom } from '../../demo-utils';
+import { MONTH_KEY_LENGTH } from '../calendar-widget.constants';
 import { CalendarWidgetEvent, CalendarWidgetEventKind } from '../calendar-widget.models';
 
 /** Fixed-date holidays keyed by `MM-DD`. */
@@ -42,12 +50,7 @@ const HOLIDAY_SUBTITLE = 'Holiday';
 const VACATION_TITLE = 'Vacation';
 const PLANNED_VACATION_TITLE = 'Planned vacation';
 
-const MONTHS_IN_YEAR = 12;
-const MONDAY = 1;
-const SUNDAY = 7;
-const LAST_WEEKDAY = 5;
 const DAYS_IN_WEEK = 7;
-const DATE_PART_LENGTH = 2;
 /** Offset of `MM-DD` inside a `YYYY-MM-DD` key. */
 const HOLIDAY_KEY_START = 5;
 
@@ -68,35 +71,21 @@ const PLANNED_OFFSET_SPREAD = 2;
 const PLANNED_LENGTH_MIN = 2;
 const PLANNED_LENGTH_SPREAD = 2;
 
-function pad(value: number): string {
-  return String(value).padStart(DATE_PART_LENGTH, '0');
-}
-
-function daysInMonth(year: number, month: number): number {
-  return new Date(Date.UTC(year, month, 0)).getUTCDate();
-}
-
-/** Monday = 1 … Sunday = 7. */
-function isoWeekday(key: string): number {
-  const [year, month, day] = key.split('-').map(Number);
-
-  return new Date(Date.UTC(year, month - 1, day)).getUTCDay() || SUNDAY;
-}
-
 /** First Monday on or after the given day of the month. */
 function mondayFrom(year: number, month: number, fromDay: number): string {
-  const key = `${year}-${pad(month)}-${pad(fromDay)}`;
+  const key = toDateKey(year, month, fromDay);
 
-  return addDays(key, (DAYS_IN_WEEK + MONDAY - isoWeekday(key)) % DAYS_IN_WEEK);
+  return addDays(key, (DAYS_IN_WEEK + DayOfWeek.Monday - dayOfWeek(key)) % DAYS_IN_WEEK);
 }
 
 function randomWeekday(random: () => number, year: number, month: number): string {
   const total = daysInMonth(year, month);
 
   for (;;) {
-    const key = `${year}-${pad(month)}-${pad(1 + Math.floor(random() * total))}`;
+    const key = toDateKey(year, month, 1 + Math.floor(random() * total));
+    const weekday = dayOfWeek(key);
 
-    if (isoWeekday(key) <= LAST_WEEKDAY) {
+    if (weekday !== DayOfWeek.Saturday && weekday !== DayOfWeek.Sunday) {
       return key;
     }
   }
@@ -109,17 +98,13 @@ function pick<T>(random: () => number, items: readonly T[]): T {
 /** `YYYY-MM` keys of every month touched by the inclusive range. */
 export function monthKeysInRange(start: string, end: string): string[] {
   const keys: string[] = [];
-  let [year, month] = start.split('-').map(Number);
-  const [endYear, endMonth] = end.split('-').map(Number);
 
-  while (year < endYear || (year === endYear && month <= endMonth)) {
-    keys.push(`${year}-${pad(month)}`);
-    month++;
-
-    if (month > MONTHS_IN_YEAR) {
-      month = 1;
-      year++;
-    }
+  for (
+    let month = `${start.slice(0, MONTH_KEY_LENGTH)}-01`;
+    month <= end;
+    month = addMonthsClamped(month, 1)
+  ) {
+    keys.push(month.slice(0, MONTH_KEY_LENGTH));
   }
 
   return keys;

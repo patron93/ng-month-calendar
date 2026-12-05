@@ -1,7 +1,6 @@
 import {
   compareByStartAndTitle,
   dayInfoOf,
-  dayOfMonthOf,
   eventDateKey,
   eventsOnDate,
   formatDateKey,
@@ -54,7 +53,6 @@ describe('calendar widget helpers', () => {
 
     expect(eventDateKey(event)).toBe('2026-12-10');
     expect(monthKeyOf(new Date(2027, 0, 5))).toBe('2027-01');
-    expect(dayOfMonthOf('2026-12-05')).toBe(5);
   });
 
   it('formats a date key independent of the time zone', () => {

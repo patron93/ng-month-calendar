@@ -10,8 +10,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { splitDateKey } from 'ng-month-calendar';
 
-import { dayOfMonthOf, eventDateKey, formatDateKey } from '../../calendar-widget.helpers';
+import { eventDateKey, formatDateKey } from '../../calendar-widget.helpers';
 import { CalendarWidgetEvent, CalendarWidgetTab } from '../../calendar-widget.models';
 import {
   CALENDAR_WIDGET_EVENTS_LABELS,
@@ -56,7 +57,7 @@ export class CalendarWidgetEventsComponent {
   }
 
   protected badgeDay(date: string): number {
-    return dayOfMonthOf(date);
+    return splitDateKey(date).day;
   }
 
   protected scrollTabs(): void {
