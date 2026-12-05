@@ -1,9 +1,3 @@
-/** Adds calendar days to a `YYYY-MM-DD` key; UTC arithmetic keeps DST out of it. */
-export function addDays(key: string, days: number): string {
-  const [year, month, day] = key.split('-').map(Number);
-  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
-}
-
 export function localKey(date: Date): string {
   return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())).toISOString().slice(0, 10);
 }
