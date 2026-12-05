@@ -49,18 +49,18 @@ The final report or PR description lists, when any apply:
 
 - Functions live in `*.helpers.ts`, so the helper catalog is one search away:
   `grep -rn "^export function" projects --include="*.helpers.ts"`.
-- Where shared code lives:
+- Where shared code lives (folders under `projects/`):
 
-| Topic | File |
+| Topic | Folder |
 | --- | --- |
-| Date keys, day arithmetic, weekday, month length | `projects/month-calendar/src/lib/engine/dates.helpers.ts` |
-| Time zones, wall time to instant | `projects/month-calendar/src/lib/engine/time-zone.helpers.ts` |
-| `Intl` formatting (titles, weekdays, times, labels) | `projects/month-calendar/src/lib/engine/format.helpers.ts` |
-| Locale data (first day of week, weekend) | `projects/month-calendar/src/lib/engine/locale.helpers.ts` |
-| Event normalization and ordering | `projects/month-calendar/src/lib/engine/{events,order}.helpers.ts` |
-| i18n merging | `projects/month-calendar/src/lib/i18n/calendar-i18n.helpers.ts` |
-| Demo-wide utilities | `projects/demo/src/app/demo-utils.ts` |
-| Calendar widget (demo) | `projects/demo/src/app/calendar-widget/calendar-widget.helpers.ts` |
+| Date keys, day arithmetic, time zones, `Intl` formatting, locale data | `month-calendar/src/lib/engine/date-time/` |
+| Event normalization and ordering | `month-calendar/src/lib/engine/events/` |
+| Month grid, visible range, navigation | `month-calendar/src/lib/engine/grid/` |
+| Week layout, overflow, month view | `month-calendar/src/lib/engine/layout/` |
+| Keyboard focus | `month-calendar/src/lib/engine/keyboard/` |
+| i18n | `month-calendar/src/lib/i18n/` |
+| Demo-wide utilities | `demo/src/app/demo-utils.ts` |
+| Calendar widget (demo) | `demo/src/app/calendar-widget/` |
 
-- The demo may import only the library's public API, and engine helpers are internal. So `addDays` in `demo-utils.ts` is an accepted duplicate of the engine's `addDays` (section 3); exporting engine helpers is a public API decision for the user.
+- The demo imports only the library's public API (`ng-month-calendar`), which re-exports the engine barrels. Before writing a date or event helper in the demo, check `projects/month-calendar/src/lib/engine/index.ts`: helpers such as `addDays` and `toDateKey` are already public.
 - Module boundaries: [02-modules.md](02-modules.md).
