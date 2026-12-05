@@ -65,7 +65,12 @@
             ],
             "styles": [
               "projects/demo/src/styles.css"
-            ]
+            ],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "projects/demo/src/styles"
+              ]
+            }
           },
           "configurations": {
             "production": {

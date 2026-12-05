@@ -1,0 +1,60 @@
+<div
+  #popover
+  class="pt-calendar-widget-day-popover"
+  popover="manual"
+  role="dialog"
+  [attr.aria-label]="title() || labels.dayDetails"
+>
+  @if (date()) {
+    <div class="pt-calendar-widget-day-popover__head">
+      <strong class="pt-calendar-widget-day-popover__date">
+        {{ title() }}
+      </strong>
+      <button
+        type="button"
+        class="pt-calendar-widget-day-popover__close"
+        [attr.aria-label]="labels.close"
+        (click)="closed.emit()"
+      >
+        &times;
+      </button>
+    </div>
+
+    <ul class="pt-calendar-widget-day-popover__list">
+      @for (event of day().items; track event.id) {
+        <li class="pt-calendar-widget-day-popover__item">
+          <span
+            class="pt-calendar-widget-day-popover__dot"
+            [attr.data-kind]="event.data?.kind"
+          ></span>
+          <span class="pt-calendar-widget-day-popover__text">
+            <span class="pt-calendar-widget-day-popover__title">
+              {{ event.title }}
+            </span>
+            <span class="pt-calendar-widget-day-popover__sub">
+              {{ event.data?.subtitle }}
+            </span>
+          </span>
+        </li>
+      }
+
+      @if (day().isVacation) {
+        <li class="pt-calendar-widget-day-popover__item pt-calendar-widget-day-popover__status">
+          {{ labels.vacation }}
+        </li>
+      }
+
+      @if (day().isPlanned) {
+        <li class="pt-calendar-widget-day-popover__item pt-calendar-widget-day-popover__status">
+          {{ labels.plannedVacation }}
+        </li>
+      }
+
+      @if (!day().items.length && !day().isVacation && !day().isPlanned) {
+        <li class="pt-calendar-widget-day-popover__empty">
+          {{ labels.empty }}
+        </li>
+      }
+    </ul>
+  }
+</div>

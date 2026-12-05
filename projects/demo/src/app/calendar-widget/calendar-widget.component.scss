@@ -1,0 +1,77 @@
+@use '@hglobal/common/styles/utilities/spacing';
+@use '@hglobal/common/styles/utilities/typography';
+
+// Theme colors shared by the widget parts; swap for the project theme tokens when moving.
+:host {
+  --pt-calendar-widget-text-color: #1c2030;
+  --pt-calendar-widget-muted-color: #737a8d;
+  --pt-calendar-widget-surface-color: #ffffff;
+  --pt-calendar-widget-border-color: #e3e7ef;
+  --pt-calendar-widget-day-border-color: #f5f7fb;
+  --pt-calendar-widget-accent-color: #ef0000;
+  --pt-calendar-widget-focus-color: #1f7a4f;
+  --pt-calendar-widget-toolbar-bg: #e8f4ec;
+  --pt-calendar-widget-badge-bg: #daedff;
+  --pt-calendar-widget-hover-bg: rgb(0 0 0 / 0.06);
+  --pt-calendar-widget-day-hover-bg: rgb(0 0 0 / 0.04);
+  --pt-calendar-widget-today-color: #b7e2c6;
+  --pt-calendar-widget-today-text-color: #004d47;
+  --pt-calendar-widget-vacation-color: #e3e7ef;
+  --pt-calendar-widget-planned-color: #a0a6b4;
+  --pt-calendar-widget-event-color: #ef0000;
+  --pt-calendar-widget-learning-color: #0096b0;
+  --pt-calendar-widget-holiday-color: #f97316;
+
+  display: block;
+  color: var(--pt-calendar-widget-text-color);
+  font-family: system-ui, sans-serif;
+}
+
+.pt-calendar-widget {
+  display: flex;
+  flex-direction: column;
+  gap: spacing.$sp-12;
+  box-sizing: border-box;
+  max-width: typography.rem(686px);
+  padding: spacing.$sp-20;
+  border-radius: typography.rem(20px);
+  background: var(--pt-calendar-widget-surface-color);
+  box-shadow: 0 1px 4px rgb(16 24 40 / 0.12);
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__title {
+    @include typography.font-bold-20;
+    margin: 0;
+  }
+
+  &__open-link {
+    @include typography.font-bold-14;
+    display: inline-flex;
+    align-items: center;
+    gap: spacing.$sp-4;
+    color: var(--pt-calendar-widget-accent-color);
+    text-decoration: none;
+  }
+
+  &__content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: spacing.$sp-20;
+  }
+
+  &__picker {
+    flex: 1 1 typography.rem(248px);
+    min-width: typography.rem(248px);
+    max-width: typography.rem(360px);
+  }
+
+  &__panel {
+    flex: 1 1 typography.rem(263px);
+    max-width: typography.rem(263px);
+  }
+}

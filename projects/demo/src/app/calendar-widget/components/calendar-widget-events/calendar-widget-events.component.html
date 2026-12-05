@@ -1,0 +1,81 @@
+<div class="pt-calendar-widget-events__tabs-wrap">
+  <div
+    #tabs
+    class="pt-calendar-widget-events__tabs"
+    role="tablist"
+    [attr.aria-label]="labels.tabs"
+    (scroll)="updateTabsScroll()"
+  >
+    @for (tab of tabItems; track tab.id) {
+      <button
+        type="button"
+        role="tab"
+        class="pt-calendar-widget-events__tab"
+        [attr.aria-selected]="activeTab() === tab.id"
+        [class.pt-calendar-widget-events__tab_active]="activeTab() === tab.id"
+        (click)="tabSelected.emit(tab.id)"
+      >
+        {{ tab.label }}
+      </button>
+    }
+  </div>
+
+  @if (canScrollTabs()) {
+    <button
+      type="button"
+      class="pt-calendar-widget-events__tabs-next"
+      [attr.aria-label]="labels.scrollTabs"
+      (click)="scrollTabs()"
+    >
+      <svg
+        viewBox="0 0 16 16"
+        width="16"
+        height="16"
+        aria-hidden="true"
+      >
+        <path
+          d="M6 3l5 5-5 5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+  }
+</div>
+
+<ul class="pt-calendar-widget-events__list">
+  @for (event of events(); track event.id) {
+    <li>
+      <button
+        type="button"
+        class="pt-calendar-widget-events__row"
+        (click)="eventSelected.emit(dateOf(event))"
+      >
+        <span class="pt-calendar-widget-events__badge">
+          <span class="pt-calendar-widget-events__badge-month">
+            {{ badgeMonth(dateOf(event)) }}
+          </span>
+          <span class="pt-calendar-widget-events__badge-day">
+            {{ badgeDay(dateOf(event)) }}
+          </span>
+        </span>
+
+        <span class="pt-calendar-widget-events__row-text">
+          <span class="pt-calendar-widget-events__row-title">
+            {{ event.title }}
+          </span>
+          <span class="pt-calendar-widget-events__row-sub">
+            {{ event.data?.subtitle }}
+          </span>
+        </span>
+      </button>
+    </li>
+  } @empty {
+    <li class="pt-calendar-widget-events__empty">
+      {{ labels.empty }}
+    </li>
+  }
+</ul>

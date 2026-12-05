@@ -14,7 +14,7 @@ import {
   VisibleRange,
 } from 'ng-month-calendar';
 import { calendarDictionary } from './app.config';
-import { CalendarWidgetComponent } from './calendar-widget/calendar-widget.component';
+import { CalendarWidgetComponent } from './calendar-widget';
 import { addDays, hash, localKey, seededRandom } from './demo-utils';
 
 type Language = 'en' | 'ru' | 'pl';

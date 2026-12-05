@@ -1,0 +1,25 @@
+<ul class="pt-calendar-widget-legend">
+  @for (item of items; track item.kind) {
+    <li class="pt-calendar-widget-legend__item">
+      @if (item.isHexagon) {
+        <svg
+          class="pt-calendar-widget-legend__hex"
+          viewBox="0 0 28 30"
+          width="14"
+          height="15"
+          aria-hidden="true"
+          [class.pt-calendar-widget-legend__hex_planned]="item.kind === eventKinds.PlannedVacation"
+        >
+          <polygon points="14,2 26,9 26,21 14,28 2,21 2,9" />
+        </svg>
+      } @else {
+        <span
+          class="pt-calendar-widget-legend__dot"
+          [attr.data-kind]="item.kind"
+        ></span>
+      }
+
+      {{ item.label }}
+    </li>
+  }
+</ul>

@@ -1,0 +1,47 @@
+// Demo-only shim: mirrors the module names and members of `@hglobal/common` used by the widget,
+// so component SCSS can move to the target project unchanged.
+@use 'sass:math';
+
+$base-font-size: 16px !default;
+
+@function rem($px) {
+  @return math.div($px, $base-font-size) * 1rem;
+}
+
+@mixin font-regular-12 {
+  font-size: rem(12px);
+  line-height: rem(16px);
+  font-weight: 400;
+}
+
+@mixin font-medium-12 {
+  @include font-regular-12;
+  font-weight: 500;
+}
+
+@mixin font-bold-12 {
+  @include font-regular-12;
+  font-weight: 700;
+}
+
+@mixin font-regular-14 {
+  font-size: rem(14px);
+  line-height: rem(18px);
+  font-weight: 400;
+}
+
+@mixin font-medium-14 {
+  @include font-regular-14;
+  font-weight: 500;
+}
+
+@mixin font-bold-14 {
+  @include font-regular-14;
+  font-weight: 700;
+}
+
+@mixin font-bold-20 {
+  font-size: rem(20px);
+  line-height: rem(26px);
+  font-weight: 700;
+}
