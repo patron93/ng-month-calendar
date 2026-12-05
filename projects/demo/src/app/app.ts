@@ -14,6 +14,8 @@ import {
   VisibleRange,
 } from 'ng-month-calendar';
 import { calendarDictionary } from './app.config';
+import { CalendarWidgetComponent } from './calendar-widget/calendar-widget.component';
+import { addDays, hash, localKey, seededRandom } from './demo-utils';
 
 type Language = 'en' | 'ru' | 'pl';
 type Kind = 'meeting' | 'release' | 'offsite';
@@ -28,36 +30,6 @@ const DICTIONARIES: Record<Language, CalendarI18n> = {
   pl: CALENDAR_I18N_PL,
 };
 const LOCALES: Record<Language, 'en-US' | 'ru' | 'pl'> = { en: 'en-US', ru: 'ru', pl: 'pl' };
-
-/** Adds calendar days to a `YYYY-MM-DD` key; UTC arithmetic keeps DST out of it. */
-function addDays(key: string, days: number): string {
-  const [year, month, day] = key.split('-').map(Number);
-  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
-}
-
-function localKey(date: Date): string {
-  return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())).toISOString().slice(0, 10);
-}
-
-/** FNV-1a hash of a string, used as the PRNG seed. */
-function hash(text: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    h = Math.imul(h ^ text.charCodeAt(i), 16777619);
-  }
-  return h >>> 0;
-}
-
-/** Small deterministic PRNG (mulberry32) returning values in [0, 1). */
-function seededRandom(seed: number): () => number {
-  let state = seed;
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /** Fake backend: the same visible range always yields the same events, after 300 ms. */
 function fakeFetch(range: VisibleRange): Promise<DemoEvent[]> {
@@ -131,7 +103,7 @@ function edgeEvents(today: string): DemoEvent[] {
 
 @Component({
   selector: 'app-root',
-  imports: [MonthCalendarComponent, CalEventDirective, CalMoreDirective, CalDayNumberDirective, CalToolbarDirective],
+  imports: [CalendarWidgetComponent, MonthCalendarComponent, CalEventDirective, CalMoreDirective, CalDayNumberDirective, CalToolbarDirective],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

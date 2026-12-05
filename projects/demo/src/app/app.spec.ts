@@ -51,19 +51,19 @@ describe('demo app', () => {
     return fixture.debugElement.queryAll(By.css('cal-month-calendar')).map((el) => el.nativeElement as HTMLElement);
   }
 
-  it('renders the three example calendars', () => {
-    expect(calendarElements().length).toBe(3);
+  it('renders the four example calendars', () => {
+    expect(calendarElements().length).toBe(4);
   });
 
   it('moves the lazy-loading calendar to January 2027 and reports the new range', async () => {
-    const first = fixture.debugElement.queryAll(By.directive(MonthCalendarComponent))[0]
+    const first = fixture.debugElement.queryAll(By.directive(MonthCalendarComponent))[1]
       .componentInstance as MonthCalendarComponent;
 
     first.next();
 
     await settle(() => fixture.componentInstance.range()?.start === '2026-12-28');
     expect(fixture.componentInstance.range()?.end).toBe('2027-02-07');
-    expect(calendarElements()[0].textContent).toContain('January 2027');
+    expect(calendarElements()[1].textContent).toContain('January 2027');
   });
 
   it('switches the calendar language to ru through the global dictionary', async () => {
@@ -75,7 +75,7 @@ describe('demo app', () => {
     (ruButton?.nativeElement as HTMLButtonElement).click();
 
     const todayText = (): string | undefined =>
-      calendarElements()[0].querySelector('.cal-month__today')?.textContent?.trim();
+      calendarElements()[1].querySelector('.cal-month__today')?.textContent?.trim();
     await settle(() => todayText() === 'Сегодня');
     expect(todayText()).toBe('Сегодня');
   });
