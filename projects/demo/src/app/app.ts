@@ -1,5 +1,6 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import {
+  addDays,
   CALENDAR_CLOCK,
   CALENDAR_I18N_EN,
   CALENDAR_I18N_PL,
@@ -20,7 +21,7 @@ import {
 } from 'ng-month-calendar';
 import { calendarDictionary } from './app.config';
 import { CalendarWidgetComponent } from './calendar-widget';
-import { addDays, hash, localKey, seededRandom } from './demo-utils';
+import { hash, localKey, seededRandom } from './demo-utils';
 
 type Language = 'en' | 'ru' | 'pl';
 type Kind = 'meeting' | 'release' | 'offsite';

@@ -1,4 +1,6 @@
-import { addDays, hash, seededRandom } from '../../demo-utils';
+import { addDays } from 'ng-month-calendar';
+
+import { hash, seededRandom } from '../../demo-utils';
 import { CalendarWidgetEvent, CalendarWidgetEventKind } from '../calendar-widget.models';
 
 /** Fixed-date holidays keyed by `MM-DD`. */
