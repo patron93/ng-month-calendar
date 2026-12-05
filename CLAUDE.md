@@ -26,6 +26,7 @@ Use `npx ng` (workspace CLI 22.3), never a global `ng`.
 - Tech stack: [docs/architecture/01-tech-stack.md](docs/architecture/01-tech-stack.md)
 - Module map: [docs/architecture/02-modules.md](docs/architecture/02-modules.md)
 - Code style: [docs/architecture/03-code-style.md](docs/architecture/03-code-style.md)
+- Design principles (reuse, no over-engineering): [docs/architecture/04-design-principles.md](docs/architecture/04-design-principles.md); rule: [.claude/rules/design-principles.md](.claude/rules/design-principles.md)
 
 ## Delivery
 
