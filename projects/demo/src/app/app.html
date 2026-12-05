@@ -15,6 +15,12 @@
   </header>
 
   <section class="example">
+    <h2>Calendar widget</h2>
+    <p>A Figma-style widget built on the library: custom toolbar, weekday header and day templates, plus a day popover.</p>
+    <app-calendar-widget [locale]="locale()" />
+  </section>
+
+  <section class="example" id="lazy-loading">
     <h2>1. Lazy loading</h2>
     <p>Events load for the visible range through a core <code>resource()</code> with a fake 300 ms source.</p>
     <cal-month-calendar

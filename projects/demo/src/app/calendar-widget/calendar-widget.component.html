@@ -1,0 +1,147 @@
+<section class="widget" aria-label="Calendar">
+  <header class="head">
+    <h3 class="title">Calendar</h3>
+    <a class="open-link" href="#lazy-loading">
+      Open calendar
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </a>
+  </header>
+
+  <div class="content">
+    <div class="picker">
+      <cal-month-calendar
+        class="cal"
+        [(viewDate)]="viewDate"
+        [events]="events()"
+        [locale]="locale()"
+        [firstDayOfWeek]="1"
+        weeks="fixed"
+        (rangeChange)="onRangeChange($event)"
+        (dayClick)="onDayClick($event)">
+        <ng-template calToolbar let-info let-prev="prev" let-next="next" let-i18n="i18n">
+          <div class="toolbar">
+            <button type="button" class="nav" [attr.aria-label]="i18n.previousMonth" (click)="prev()">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
+            <span class="toolbar-title">{{ info.title }}</span>
+            <button type="button" class="nav" [attr.aria-label]="i18n.nextMonth" (click)="next()">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
+          </div>
+        </ng-template>
+        <ng-template calWeekdayHeader let-weekday>
+          <span class="weekday">{{ weekdayLabel(weekday.short) }}</span>
+        </ng-template>
+        <ng-template calDay [calDayOf]="events()" let-day let-layout="layout">
+          @let info = dayInfo(layout);
+          <div class="day" [class.outside]="day.isOutside" [class.is-today]="day.isToday">
+            @if (day.isToday) {
+              <svg class="hex hex-today" viewBox="0 0 28 30" aria-hidden="true"><polygon points="14,2 26,9 26,21 14,28 2,21 2,9" /></svg>
+            } @else if (info.vacation) {
+              <svg class="hex hex-vacation" viewBox="0 0 28 30" aria-hidden="true"><polygon points="14,2 26,9 26,21 14,28 2,21 2,9" /></svg>
+            } @else if (info.planned) {
+              <svg class="hex hex-planned" viewBox="0 0 28 30" aria-hidden="true"><polygon points="14,2 26,9 26,21 14,28 2,21 2,9" /></svg>
+            }
+            <span class="num">{{ day.day }}</span>
+            @if (info.dots.length) {
+              <span class="dots" aria-hidden="true">
+                @for (kind of info.dots; track kind) {
+                  <span class="dot" [attr.data-kind]="kind"></span>
+                }
+              </span>
+            }
+          </div>
+        </ng-template>
+      </cal-month-calendar>
+    </div>
+
+    <div class="panel">
+      <div class="tabs-wrap">
+        <div class="tabs" role="tablist" aria-label="Event types" #tabs (scroll)="updateTabsScroll()">
+          @for (tab of tabItems; track tab.id) {
+            <button
+              type="button"
+              role="tab"
+              class="tab"
+              [attr.aria-selected]="activeTab() === tab.id"
+              [class.active]="activeTab() === tab.id"
+              (click)="setTab(tab.id)">
+              {{ tab.label }}
+            </button>
+          }
+        </div>
+        @if (canScrollTabs()) {
+          <button type="button" class="tabs-next" aria-label="Scroll tabs" (click)="scrollTabs()">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        }
+      </div>
+
+      <ul class="list">
+        @for (event of listedEvents(); track event.id) {
+          <li>
+            <button type="button" class="row" (click)="onListClick(dateOf(event))">
+              <span class="badge">
+                <span class="badge-month">{{ badgeMonth(dateOf(event)) }}</span>
+                <span class="badge-day">{{ badgeDay(dateOf(event)) }}</span>
+              </span>
+              <span class="row-text">
+                <span class="row-title">{{ event.title }}</span>
+                <span class="row-sub">{{ event.data?.subtitle }}</span>
+              </span>
+            </button>
+          </li>
+        } @empty {
+          <li class="empty">No events this month</li>
+        }
+      </ul>
+    </div>
+  </div>
+
+  <ul class="legend">
+    @for (item of legend; track item.kind) {
+      <li class="legend-item">
+        @if (item.kind === 'vacation' || item.kind === 'planned') {
+          <svg class="legend-hex" [class.planned]="item.kind === 'planned'" viewBox="0 0 28 30" width="14" height="15" aria-hidden="true"><polygon points="14,2 26,9 26,21 14,28 2,21 2,9" /></svg>
+        } @else {
+          <span class="dot legend-dot" [attr.data-kind]="item.kind"></span>
+        }
+        {{ item.label }}
+      </li>
+    }
+  </ul>
+
+  <div
+    #popover
+    class="popover"
+    popover="manual"
+    role="dialog"
+    [attr.aria-label]="popoverTitle() || 'Day details'">
+    @if (selectedDate()) {
+      <div class="pop-head">
+        <strong class="pop-date">{{ popoverTitle() }}</strong>
+        <button type="button" class="pop-close" aria-label="Close" (click)="closePopover()">&times;</button>
+      </div>
+      <ul class="pop-list">
+        @for (event of popoverDay().items; track event.id) {
+          <li class="pop-item">
+            <span class="dot" [attr.data-kind]="event.data?.kind"></span>
+            <span class="pop-text">
+              <span class="pop-title">{{ event.title }}</span>
+              <span class="pop-sub">{{ event.data?.subtitle }}</span>
+            </span>
+          </li>
+        }
+        @if (popoverDay().vacation) {
+          <li class="pop-item pop-status">Vacation</li>
+        }
+        @if (popoverDay().planned) {
+          <li class="pop-item pop-status">Planned vacation</li>
+        }
+        @if (!popoverDay().items.length && !popoverDay().vacation && !popoverDay().planned) {
+          <li class="pop-empty">No events</li>
+        }
+      </ul>
+    }
+  </div>
+</section>

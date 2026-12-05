@@ -90,4 +90,6 @@ Pass a signal instead of a plain object to switch language at runtime. The `i18n
 | Demo dev server | `npx ng serve demo` (http://localhost:4200) |
 | Library tests / build | `npx ng test month-calendar --watch=false` / `npx ng build month-calendar` |
 
+The demo's first example is a "Calendar widget" (a Figma-style card built on the library with custom toolbar, weekday and day templates, an events panel, and a native-Popover day details popup).
+
 The demo (`projects/demo`) imports only the public API from `ng-month-calendar`, which the root `tsconfig.json` maps to `projects/month-calendar/src/public-api.ts`.
